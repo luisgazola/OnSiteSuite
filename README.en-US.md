@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Version 2.2.0" src="https://img.shields.io/badge/version-2.2.0-2563eb?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-2563eb?style=flat-square"></a>
+  <a href="https://github.com/luisgazola/OnSiteSuite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/luisgazola/OnSiteSuite/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-16a34a?style=flat-square"></a>
   <img alt="Windows and Linux platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-475569?style=flat-square">
   <img alt="Bash 5.2+ and PowerShell 7" src="https://img.shields.io/badge/Bash%205.2%2B%20%7C%20PowerShell%207-7c3aed?style=flat-square">
@@ -63,11 +64,11 @@ No Docker, web service, database or administrative privileges are needed to star
 ### 1. Get the code
 
 ```bash
-git clone --branch v2.2.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
-You can also download the release ZIP from the [repository tags](https://github.com/luisgazola/OnSiteSuite/tags).
+You can also download the release `.zip` or `.tar.gz` from [releases](https://github.com/luisgazola/OnSiteSuite/releases) and verify it with `sha256sum -c SHA256SUMS`.
 
 ### 2. Linux
 
@@ -136,7 +137,7 @@ CMD is only a launcher: the engine is still PowerShell 7. OnSiteSuite does not c
 | `--interactive` | Opens the selection in the terminal |
 | `--online` | Authorizes external network probes (ping and DNS) |
 | `--client`, `--ticket`, `--technician`, `--serial` | Optional service-call data |
-| `--symptom TEXT` | Guided flow: `notebook_lento`, `sem_internet` or `bateria` (accepts natural text such as "Notebook Lento") |
+| `--symptom TEXT` | Symptom-guided flow in natural Portuguese text ("notebook lento", "sem internet", "impressora", "sem som"); flows in `config/troubleshooting-flows.json` |
 | `--output DIRECTORY` | Report destination (default: `Reports/`) |
 | `--print-test QUEUE --yes-print` | Sends test receipts to the CUPS queue |
 | `--print-count N` | 1 to 100 receipts (default: 1) |
@@ -163,13 +164,13 @@ On Windows, the equivalent parameters are listed by `Get-Help .\OnSiteSuite.ps1 
 | **Hardware and system** | CPU, RAM, disks, optional SMART, battery, local network, drivers, audio, displays, logs and security indicators | Implemented; depends on what the equipment exposes |
 | **Peripherals** | Enumeration of USB devices, printers, audio and displays | Implemented; enumeration is not a physical test |
 | **USB monitoring** | Connect/disconnect events, per-device reconnections, `usb-resumo.json` and comparison with a previous session | Implemented; sampling may miss brief events |
-| **Troubleshooting** | Symptom-based flows and a supervised physical checklist, with no automatic repairs | Implemented (guidance only) |
+| **Troubleshooting** | 7 symptom-based flows (slowness, internet, battery, printing, audio, display, full disk) and a supervised physical checklist, with no automatic repairs | Implemented (guidance only) |
 | **Printing** | Numbered batches of 1 to 100 receipts via CUPS (Linux) or the spooler (Windows); optional RAW ESC/POS and cutter | Implemented; spooler acceptance does not confirm physical printing or cutting |
-| **Reports** | JSON (`schemaVersion` 2.0), TXT and HTML with content escaping | Implemented |
+| **Reports** | JSON (`schemaVersion` 2.0), TXT and HTML with content escaping, identical on both platforms (templates in `src/templates/report/`) | Implemented |
 
 > **Limits:** identifying a printer does not prove it prints; listing audio devices does not prove playback; observing a USB disconnection does not identify the faulty component. Reports preserve these distinctions.
 
-More details in the [v2.1.0](docs/RELEASE_2.1.0.md) and [v2.2.0](docs/RELEASE_2.2.0.md) notes (in Portuguese).
+More details in the [v2.1.0](docs/RELEASE_2.1.0.md), [v2.2.0](docs/RELEASE_2.2.0.md) and [v2.3.0](docs/RELEASE_2.3.0.md) notes (in Portuguese).
 
 ---
 
@@ -183,8 +184,8 @@ Each run writes to `Reports/YYYY/MM/DD/<session>/` or to the `--output` director
 | `relatorio.txt` | Readable summary to attach to a ticket |
 | `relatorio.html` | Report for the local browser |
 | `usb-eventos.jsonl` | USB monitor events |
-| `usb-resumo.json` | Per-device statistics (`schemaVersion` 1.0) |
-| `usb-comparacao.json` | Differences from the reference session |
+| `usb-resumo.json` | Per-device statistics ([`config/usb-summary.schema.json`](config/usb-summary.schema.json), `schemaVersion` 1.0) |
+| `usb-comparacao.json` | Differences from the reference session ([`config/usb-comparison.schema.json`](config/usb-comparison.schema.json)) |
 | `comprovante-impressao.txt` | Text of the receipts sent |
 
 On Linux, the session folder gets `0700` permissions and the files `0600`. On Windows, the destination folder's inherited permissions apply.
@@ -205,7 +206,8 @@ Views                menu, panel, prompts and messages
 Services             diagnostics, USB monitor, printing and reports
 Domain               result contract, constants and validation rules
 Adapters             Linux (/proc, /sys, CUPS) and Windows (CIM, WinSpool)
-config/              test catalog, troubleshooting flows and JSON Schema
+config/              test catalog, troubleshooting flows and JSON Schemas
+src/templates/report shared HTML and TXT report templates
 ```
 
 Input rules (print queue, count, USB interval and samples, test list, symptom) live in `Domain/Validation.sh` and `Domain/Validation.ps1` as pure functions with their own tests. Details in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the decisions in [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md) (in Portuguese).
@@ -216,12 +218,12 @@ Input rules (print queue, count, USB interval and samples, test list, symptom) l
 
 | Type | Scope | Where it runs |
 | :--- | :--- | :--- |
-| Unit (Linux) | Domain validation, Controller and View | Local and CI |
-| Unit (Windows) | Domain validation | CI (`windows-2022`) and locally with `pwsh` on Linux |
-| Integration with test doubles | CLI, reports, JSON contract, USB monitor with simulated sysfs, printing with simulated `lp`, simulated `kgx` terminal | Local and CI (Linux) |
+| Unit (Linux) | Validation, Controller, View, ReportService, catalog parity and release tooling | Local and CI |
+| Unit (Windows, Pester 6.2.0) | Validation, Controller, ReportService and templates | CI (`windows-2022`) and locally with `pwsh` on Linux |
+| Integration with test doubles | CLI, reports, JSON contract and JSON Schemas, USB monitor with simulated sysfs, printing with simulated `lp`, simulated `kgx` terminal | Local and CI (Linux) |
 | Windows services with test doubles | Simulated CIM, spooler, USB and terminals | CI (`windows-2022`) and locally with `pwsh` on Linux |
 | Static analysis | ShellCheck on Linux scripts; PSScriptAnalyzer on PowerShell | Local and CI |
-| Real hardware validation | Printers, cutter, physical USB, real Windows | **Not performed** |
+| Real hardware validation | Printers, cutter, physical USB, real Windows | **Not performed** — plan in [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) (in Portuguese) |
 
 ```bash
 bash tests/run-linux.sh        # Linux suite (includes lint when ShellCheck is installed)
@@ -229,11 +231,11 @@ bash tests/lint-linux.sh       # ShellCheck
 ```
 
 ```powershell
-pwsh -NoProfile -File .\tests\run-windows.ps1   # Windows suite (includes lint when PSScriptAnalyzer is installed)
+pwsh -NoProfile -File .\tests\run-windows.ps1   # Pester 6.2.0 (includes lint when PSScriptAnalyzer is installed)
 pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
 ```
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull requests and on pushes to `main`. No automated test prints for real, triggers the cutter or accesses the network. Validation records per version: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md) (in Portuguese).
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull requests and on pushes to `main`. No automated test prints for real, triggers the cutter or accesses the network. A `vX.Y.Z` tag publishes the release through CI ([`release.yml`](.github/workflows/release.yml)). Validation records per version: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md), [2.3.0](docs/VALIDATION_2.3.0.md) (in Portuguese).
 
 ---
 
@@ -242,6 +244,7 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull request
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — layers, responsibilities and evolution
 - [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md) — architecture decisions
 - [`docs/SECURITY.md`](docs/SECURITY.md) — consent, network, printing and privacy
+- [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) — real hardware validation plan
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — delivered and planned
 - [`CHANGELOG.md`](CHANGELOG.md) — version history
 - [`REPORT.md`](REPORT.md) and [`HANDOFF.md`](HANDOFF.md) — current status and next steps
@@ -266,7 +269,7 @@ Program messages are in Portuguese; they are quoted here as printed.
 
 ## Development
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: a new input rule starts with a test in `tests/unit-validation-linux.sh` (or `tests/validation-windows.ps1`); keep Linux and Windows in contract parity; preserve the IDs in `config/tests.json` and `schemaVersion` 2.0; use Conventional Commits. Instructions for AI agents are in [`AGENTS.md`](AGENTS.md).
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). In short: a new input rule starts with a test in `tests/unit-validation-linux.sh` (or `tests/windows/Validation.Tests.ps1`); keep Linux and Windows in contract parity; preserve the IDs in `config/tests.json` and `schemaVersion` 2.0; use Conventional Commits. Instructions for AI agents are in [`AGENTS.md`](AGENTS.md).
 
 Do not post serial numbers, customer data, sensitive logs or credentials in issues and PRs. Vulnerabilities: [`SECURITY.md`](SECURITY.md).
 

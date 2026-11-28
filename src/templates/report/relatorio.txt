@@ -1,0 +1,16 @@
+OnSiteSuite v{{version}} - Relatório técnico
+{{company}}
+Data UTC: {{createdAt}}
+Host: {{host}}
+Marca/Modelo: {{marca}} / {{modelo}}
+Serial: {{numeroSerie}} | Service Tag: {{serviceTag}}
+Tipo: {{tipo}}
+CPU/RAM/Discos: {{processador}} / {{memoria}} / {{armazenamento}}
+Cliente: {{cliente}}
+Chamado: {{chamado}}
+Técnico: {{tecnico}}
+Serial informado: {{serialInformado}}
+
+Resumo: {{total}} testes · OK {{ok}} · Atenção {{atencao}} · Falhas {{falha}} · Inconclusivos {{inconclusivo}} · Não suportados {{naoSuportado}}
+{{{secoes}}}
+Resultados auxiliares: confirmar em campo antes de concluir reparos.

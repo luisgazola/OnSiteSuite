@@ -11,7 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Versão 2.2.0" src="https://img.shields.io/badge/vers%C3%A3o-2.2.0-2563eb?style=flat-square"></a>
+  <a href="CHANGELOG.md"><img alt="Versão 2.3.0" src="https://img.shields.io/badge/vers%C3%A3o-2.3.0-2563eb?style=flat-square"></a>
+  <a href="https://github.com/luisgazola/OnSiteSuite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/luisgazola/OnSiteSuite/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square"></a>
   <img alt="Plataformas Windows e Linux" src="https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-475569?style=flat-square">
   <img alt="Bash 5.2+ e PowerShell 7" src="https://img.shields.io/badge/Bash%205.2%2B%20%7C%20PowerShell%207-7c3aed?style=flat-square">
@@ -63,11 +64,11 @@ Não requer Docker, serviço web, banco de dados nem privilégios administrativo
 ### 1. Baixar o código
 
 ```bash
-git clone --branch v2.2.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
-Também é possível baixar o ZIP da versão nas [tags do repositório](https://github.com/luisgazola/OnSiteSuite/tags).
+Também é possível baixar o `.zip` ou o `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e conferir com `sha256sum -c SHA256SUMS`.
 
 ### 2. Linux
 
@@ -136,7 +137,7 @@ O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite 
 | `--interactive` | Abre a seleção no terminal |
 | `--online` | Autoriza sondagens de rede externas (ping e DNS) |
 | `--client`, `--ticket`, `--technician`, `--serial` | Dados opcionais do atendimento |
-| `--symptom TEXTO` | Fluxo guiado: `notebook_lento`, `sem_internet` ou `bateria` (aceita texto natural, como "Notebook Lento") |
+| `--symptom TEXTO` | Fluxo guiado por sintoma, em texto natural ("notebook lento", "sem internet", "impressora", "sem som"); fluxos em `config/troubleshooting-flows.json` |
 | `--output DIRETÓRIO` | Destino dos relatórios (padrão: `Reports/`) |
 | `--print-test FILA --yes-print` | Envia comprovantes de teste à fila CUPS |
 | `--print-count N` | 1 a 100 comprovantes (padrão: 1) |
@@ -163,13 +164,13 @@ No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -F
 | **Hardware e sistema** | CPU, RAM, discos, SMART opcional, bateria, rede local, drivers, áudio, monitores, logs e indicadores de segurança | Implementado; depende do que o equipamento expõe |
 | **Periféricos** | Enumeração de USB, impressoras, áudio e monitores | Implementado; enumeração não é teste físico |
 | **Monitoramento USB** | Eventos de conexão/desconexão, reconexões por dispositivo, `usb-resumo.json` e comparação com sessão anterior | Implementado; amostragem pode perder eventos breves |
-| **Troubleshooting** | Fluxos por sintoma e checklist físico supervisionado, sem reparos automáticos | Implementado (orientativo) |
+| **Troubleshooting** | 7 fluxos por sintoma (lentidão, internet, bateria, impressão, áudio, tela, disco cheio) e checklist físico supervisionado, sem reparos automáticos | Implementado (orientativo) |
 | **Impressão** | Lotes numerados de 1 a 100 comprovantes via CUPS (Linux) ou spooler (Windows); RAW ESC/POS e guilhotina opcionais | Implementado; aceite pelo spooler não confirma impressão nem corte físicos |
-| **Laudos** | JSON (`schemaVersion` 2.0), TXT e HTML com escape de conteúdo | Implementado |
+| **Laudos** | JSON (`schemaVersion` 2.0), TXT e HTML com escape de conteúdo, iguais nas duas plataformas (templates em `src/templates/report/`) | Implementado |
 
 > **Limites:** identificar uma impressora não comprova impressão; listar áudio não comprova reprodução; observar uma desconexão USB não identifica o componente defeituoso. Os relatórios preservam essas distinções.
 
-Mais detalhes nas notas da [v2.1.0](docs/RELEASE_2.1.0.md) e da [v2.2.0](docs/RELEASE_2.2.0.md).
+Mais detalhes nas notas da [v2.1.0](docs/RELEASE_2.1.0.md), [v2.2.0](docs/RELEASE_2.2.0.md) e [v2.3.0](docs/RELEASE_2.3.0.md).
 
 ---
 
@@ -183,8 +184,8 @@ Cada execução grava em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de `--
 | `relatorio.txt` | Resumo legível para anexar a um chamado |
 | `relatorio.html` | Laudo para o navegador local |
 | `usb-eventos.jsonl` | Eventos do monitor USB |
-| `usb-resumo.json` | Estatísticas por dispositivo (`schemaVersion` 1.0) |
-| `usb-comparacao.json` | Diferenças em relação à sessão de referência |
+| `usb-resumo.json` | Estatísticas por dispositivo ([`config/usb-summary.schema.json`](config/usb-summary.schema.json), `schemaVersion` 1.0) |
+| `usb-comparacao.json` | Diferenças em relação à sessão de referência ([`config/usb-comparison.schema.json`](config/usb-comparison.schema.json)) |
 | `comprovante-impressao.txt` | Texto dos comprovantes enviados |
 
 No Linux, a pasta da sessão recebe permissão `0700` e os arquivos `0600`. No Windows, valem as permissões herdadas da pasta de destino.
@@ -205,7 +206,8 @@ Views                menu, painel, perguntas e mensagens
 Services             diagnósticos, monitor USB, impressão e relatórios
 Domain               contrato de resultado, constantes e regras de validação
 Adapters             Linux (/proc, /sys, CUPS) e Windows (CIM, WinSpool)
-config/              catálogo de testes, fluxos de troubleshooting e JSON Schema
+config/              catálogo de testes, fluxos de troubleshooting e JSON Schemas
+src/templates/report templates HTML e TXT do laudo, compartilhados
 ```
 
 As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, lista de testes, sintoma) ficam em `Domain/Validation.sh` e `Domain/Validation.ps1`, como funções puras com testes próprios. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e nas decisões em [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md).
@@ -216,12 +218,12 @@ As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, 
 
 | Tipo | Escopo | Onde roda |
 | :--- | :--- | :--- |
-| Unitário (Linux) | Validação de domínio, Controller e View | Local e CI |
-| Unitário (Windows) | Validação de domínio | CI (`windows-2022`) e local com `pwsh` no Linux |
-| Integração com dublês | CLI, relatórios, contrato JSON, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
+| Unitário (Linux) | Validação, Controller, View, ReportService, paridade de catálogo e release | Local e CI |
+| Unitário (Windows, Pester 6.2.0) | Validação, Controller, ReportService e templates | CI (`windows-2022`) e local com `pwsh` no Linux |
+| Integração com dublês | CLI, relatórios, contrato JSON e JSON Schemas, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
 | Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) e local com `pwsh` no Linux |
 | Análise estática | ShellCheck nos scripts Linux; PSScriptAnalyzer no PowerShell | Local e CI |
-| Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** |
+| Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** — roteiro em [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) |
 
 ```bash
 bash tests/run-linux.sh        # suíte Linux (inclui lint se o ShellCheck estiver instalado)
@@ -229,11 +231,11 @@ bash tests/lint-linux.sh       # ShellCheck
 ```
 
 ```powershell
-pwsh -NoProfile -File .\tests\run-windows.ps1   # suíte Windows (inclui lint se o PSScriptAnalyzer estiver instalado)
+pwsh -NoProfile -File .\tests\run-windows.ps1   # Pester 6.2.0 (inclui lint se o PSScriptAnalyzer estiver instalado)
 pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
 ```
 
-A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Registros de validação por versão: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md).
+A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Uma tag `vX.Y.Z` publica a release pela CI ([`release.yml`](.github/workflows/release.yml)). Registros de validação por versão: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md), [2.3.0](docs/VALIDATION_2.3.0.md).
 
 ---
 
@@ -242,6 +244,7 @@ A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull reque
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — camadas, responsabilidades e evolução
 - [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md) — decisões de arquitetura
 - [`docs/SECURITY.md`](docs/SECURITY.md) — consentimento, rede, impressão e privacidade
+- [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) — roteiro de homologação em hardware real
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — entregue e planejado
 - [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões
 - [`REPORT.md`](REPORT.md) e [`HANDOFF.md`](HANDOFF.md) — estado atual e próximos passos
@@ -262,7 +265,7 @@ A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull reque
 
 ## Desenvolvimento
 
-Leia [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumo: uma regra nova de entrada começa por um teste em `tests/unit-validation-linux.sh` (ou `tests/validation-windows.ps1`); mantenha Linux e Windows em paridade de contrato; preserve os IDs de `config/tests.json` e o `schemaVersion` 2.0; use Conventional Commits. Instruções para agentes de IA em [`AGENTS.md`](AGENTS.md).
+Leia [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumo: uma regra nova de entrada começa por um teste em `tests/unit-validation-linux.sh` (ou `tests/windows/Validation.Tests.ps1`); mantenha Linux e Windows em paridade de contrato; preserve os IDs de `config/tests.json` e o `schemaVersion` 2.0; use Conventional Commits. Instruções para agentes de IA em [`AGENTS.md`](AGENTS.md).
 
 Não publique números de série, dados de clientes, logs sensíveis ou credenciais em issues e PRs. Vulnerabilidades: [`SECURITY.md`](SECURITY.md).
 

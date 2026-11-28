@@ -9,7 +9,7 @@ function Get-OnsHardwareSnapshot {
     $cpu  = Get-CimInstance -ClassName Win32_Processor -ErrorAction Stop | Select-Object -First 1
     return [pscustomobject]@{
       Fabricante=$cs.Manufacturer; Modelo=$cs.Model; Serial=$bios.SerialNumber
-      Hostname=$env:COMPUTERNAME; SistemaOperacional=$os.Caption; Versao=$os.Version
+      Hostname=[Environment]::MachineName; SistemaOperacional=$os.Caption; Versao=$os.Version
       BIOS=$bios.SMBIOSBIOSVersion; CPU=$cpu.Name; Nucleos=$cpu.NumberOfCores
       RAM_GB=if ($null -ne $cs.TotalPhysicalMemory) {[math]::Round([double]$cs.TotalPhysicalMemory / 1GB,2)} else {$null}
     }

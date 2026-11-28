@@ -2,7 +2,7 @@
 # Testes isolados do contrato Service Layer e dependências substituíveis por doubles.
 set -Eeuo pipefail
 ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
+APP_VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 ROOT_DIR="$ROOT"
 source "$ROOT/src/linux/App/Bootstrap.sh"
 TMP="$(mktemp -d)"
@@ -25,9 +25,9 @@ if ons_catalog_validate "$catalog" 'system,' >/dev/null 2>&1; then
 fi
 
 fixture='{"sistemaOperacional":"Test","numeroSerie":"NE","serviceTag":"NE","marca":"Mock","modelo":"Mock","tipo":"Desktop","processador":"Fake","memoria":"8 GiB","armazenamento":"Nenhum"}'
-folder="$(ons_write_reports "$TMP/reports" "$VERSION" "$fixture" '<script> & Cia' '' '' '' 0 "$TMP/results.jsonl")"
+folder="$(ons_write_reports "$TMP/reports" "$APP_VERSION" "$fixture" '<script> & Cia' '' '' '' 0 "$TMP/results.jsonl")"
 [[ -f "$folder/relatorio.json" && -f "$folder/relatorio.txt" && -f "$folder/relatorio.html" ]]
-jq -e --arg version "$VERSION" '.version==$version and .schemaVersion=="2.0" and .summary.total==2 and
+jq -e --arg version "$APP_VERSION" '.version==$version and .schemaVersion=="2.0" and .summary.total==2 and
   .summary.ok==1 and .summary.inconclusivo==1 and .tests[1].id=="memory"' "$folder/relatorio.json" >/dev/null
 grep -Fq '&lt;script&gt;' "$folder/relatorio.html"
 # "! cmd" não dispara errexit (SC2251); a falha precisa ser explícita.

@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publicar release
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Conferir tag, VERSION e CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$(tr -d '\r\n' < VERSION)" == "$version" ]] || { echo "::error::Tag $GITHUB_REF_NAME difere de VERSION"; exit 1; }
+          bash scripts/changelog-section.sh "$version" > "$RUNNER_TEMP/release-notes.md"
+      - name: Pacotes e somas SHA-256
+        run: |
+          name="OnSiteSuite-${GITHUB_REF_NAME#v}"
+          git archive --format=tar.gz --prefix="$name/" -o "$RUNNER_TEMP/$name.tar.gz" "$GITHUB_REF_NAME"
+          git archive --format=zip --prefix="$name/" -o "$RUNNER_TEMP/$name.zip" "$GITHUB_REF_NAME"
+          (cd "$RUNNER_TEMP" && sha256sum "$name.tar.gz" "$name.zip" > SHA256SUMS && cat SHA256SUMS)
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name="OnSiteSuite-${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "OnSiteSuite $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "$RUNNER_TEMP/$name.tar.gz" "$RUNNER_TEMP/$name.zip" "$RUNNER_TEMP/SHA256SUMS"

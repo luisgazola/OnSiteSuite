@@ -1,0 +1,12 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnSiteSuite - Relatório técnico</title><style>
+:root{color-scheme:light dark}*{box-sizing:border-box}body{font:16px/1.55 system-ui,Arial,sans-serif;max-width:1000px;margin:auto;padding:24px;background:#111827;color:#e5e7eb}
+h1,h2{color:#f8fafc}section,.hero{border:1px solid #475569;background:#1e293b;padding:18px;border-radius:12px;margin:14px 0;overflow-wrap:anywhere}
+small{color:#cbd5e1}.tag{display:inline-block;padding:3px 9px;border-radius:99px;background:#334155;font-weight:700}.OK{color:#86efac}.ATENCAO{color:#fde68a}.FALHA{color:#fca5a5}.INCONCLUSIVO,.NAO_SUPORTADO{color:#cbd5e1}
+pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;background:#0f172a;border:1px solid #475569;padding:12px;border-radius:8px}footer{margin:22px 0;color:#94a3b8}a{color:#93c5fd}@media print{body{background:white;color:black}h1,h2{color:black}section,.hero,pre{background:white;color:black;border-color:#999}}
+</style></head><body>
+<header class="hero"><h1>OnSiteSuite v{{version}}</h1><p>{{company}} · Laudo técnico · {{createdAt}}</p>
+<p>Host: {{host}}<br>Marca: {{marca}}<br>Modelo: {{modelo}}<br>Número de série: {{numeroSerie}}<br>Service Tag: {{serviceTag}}<br>Tipo: {{tipo}}<br>Processador: {{processador}}<br>Memória: {{memoria}}<br>Armazenamento: {{armazenamento}}<br>Cliente: {{cliente}}<br>Chamado: {{chamado}}<br>Técnico: {{tecnico}}<br>Serial informado: {{serialInformado}}</p>
+<p>Testes: {{total}} · OK: {{ok}} · Atenção: {{atencao}} · Falhas: {{falha}} · Inconclusivos: {{inconclusivo}} · Não suportados: {{naoSuportado}}</p></header>
+{{{secoes}}}
+<footer>Resultados auxiliares: confirmar em campo antes de concluir reparos. Relatório local gerado pelo OnSiteSuite {{version}} · {{company}}.</footer></body></html>

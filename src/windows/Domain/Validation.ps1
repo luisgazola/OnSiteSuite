@@ -25,6 +25,10 @@ function ConvertTo-OnsSymptomKey([string]$Symptom) {
   switch -CaseSensitive ($key) {
     { $_ -in @('lento','lentidao','notebook_lento','computador_lento') } { return 'notebook_lento' }
     { $_ -in @('wifi','wi_fi','rede','sem_rede','sem_internet') } { return 'sem_internet' }
+    { $_ -in @('impressora','nao_imprime','sem_impressao','impressao') } { return 'sem_impressao' }
+    { $_ -in @('audio','som','sem_som','sem_audio') } { return 'sem_audio' }
+    { $_ -in @('tela','video','monitor','sem_video','tela_com_problema') } { return 'tela_com_problema' }
+    { $_ -in @('disco','disco_cheio','sem_espaco','armazenamento_cheio') } { return 'disco_cheio' }
     default { return $key }
   }
 }

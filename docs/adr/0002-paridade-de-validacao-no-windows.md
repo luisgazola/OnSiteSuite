@@ -14,7 +14,7 @@ A normalização de sintoma era mais pobre que a do Linux (não tratava acentos,
 
 - `src/windows/Domain/Validation.ps1` concentra `Test-OnsPrintQueueName`, `Test-OnsPrintCount`,
   `Test-OnsUsbSamples`, `Test-OnsUsbInterval`, `Test-OnsCutMode`, `Test-OnsTestList` e
-  `ConvertTo-OnsSymptomKey`, com testes em `tests/validation-windows.ps1`.
+  `ConvertTo-OnsSymptomKey`, com testes em `tests/validation-windows.ps1` (migrados para `tests/windows/Validation.Tests.ps1` na 2.3.0, ver ADR 0003).
 - `Read-OnsUsbBaseline` (em `UsbAnalysisService.ps1`) é a única regra de aceitação de baseline.
 - Os limites ficam dentro das funções, sem variáveis `$script:`, porque os módulos são carregados por dot-source.
 

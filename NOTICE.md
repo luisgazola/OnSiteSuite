@@ -27,7 +27,8 @@ O OnSiteSuite não empacota bibliotecas de terceiros: usa programas já instalad
 | :--- | :--- | :--- | :--- |
 | ShellCheck 0.11.0 | Análise estática (`tests/lint-linux.sh`) | GPL-3.0-or-later | Metadados do Portage (`dev-util/shellcheck-bin-0.11.0`) |
 | PSScriptAnalyzer 1.25.0 | Análise estática do PowerShell (`tests/lint-windows.ps1`) | MIT | Arquivo `LICENSE` do módulo instalado (PowerShell Gallery) |
-| GitHub Actions (`actions/checkout@v4.2.2`) | CI | Não verificada localmente | — |
+| Pester 6.2.0 | Testes do PowerShell (`tests/windows`) | Apache-2.0 (inclui DiffPlex, ver `ThirdPartyNotices.txt` do módulo) | Manifesto do módulo instalado (PowerShell Gallery) |
+| GitHub Actions (`actions/checkout@v4.2.2`) | CI e release | Não verificada localmente | — |
 
 As licenças foram lidas dos pacotes instalados no ambiente de desenvolvimento (Gentoo) em 28/11/2026;
 versões em outras distribuições podem diferir. Este inventário não é parecer jurídico.

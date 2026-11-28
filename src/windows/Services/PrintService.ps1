@@ -14,8 +14,8 @@ Lorem ipsum dolor sit amet, consectetur
 adipiscing elit. Sed do eiusmod tempor
 incididunt ut labore et dolore magna aliqua.
 
-Desenvolvedor: Luís Gazola
-Empresa: Excelsior Soluções em Tecnologia
+Desenvolvedor: $(Get-OnsDeveloperName)
+Empresa: $(Get-OnsCompanyName)
 
 ----------------------------------------
 ----------------------------------------

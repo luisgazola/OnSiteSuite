@@ -71,6 +71,14 @@ assert_equals 'alias wifi'             'sem_internet'   "$(ons_normalize_symptom
 assert_equals 'alias rede'             'sem_internet'   "$(ons_normalize_symptom 'rede')"
 assert_equals 'bateria'                'bateria'        "$(ons_normalize_symptom 'Bateria')"
 assert_equals 'remove metacaracteres'  'x_y'            "$(ons_normalize_symptom 'x$;y')"
+assert_equals 'alias impressora'       'sem_impressao'     "$(ons_normalize_symptom 'Impressora')"
+assert_equals 'alias não imprime'      'sem_impressao'     "$(ons_normalize_symptom 'Não imprime')"
+assert_equals 'alias sem som'          'sem_audio'         "$(ons_normalize_symptom 'Sem som')"
+assert_equals 'alias áudio'            'sem_audio'         "$(ons_normalize_symptom 'Áudio')"
+assert_equals 'alias tela'             'tela_com_problema' "$(ons_normalize_symptom 'Tela')"
+assert_equals 'alias vídeo'            'tela_com_problema' "$(ons_normalize_symptom 'Vídeo')"
+assert_equals 'alias sem espaço'       'disco_cheio'       "$(ons_normalize_symptom 'Sem espaço')"
+assert_equals 'alias disco cheio'      'disco_cheio'       "$(ons_normalize_symptom 'Disco Cheio')"
 
 # Respostas de checklist: s, n ou na.
 assert_true  'resposta s'              ons_is_valid_checklist_answer s

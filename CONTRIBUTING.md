@@ -14,7 +14,7 @@ O OnSiteSuite é um projeto pessoal de Luís Fernando Gazola, aberto sob a licen
 | Plataforma | Necessário | Opcional |
 | :--- | :--- | :--- |
 | Linux | Bash 5.2+, `jq` 1.7+, `script` (util-linux) para os testes de terminal | ShellCheck (lint), `python3 -m jsonschema` (contrato JSON), PowerShell 7 para rodar `tests/run-windows.ps1` no Linux |
-| Windows | PowerShell 7.4.6+ | PSScriptAnalyzer 1.25.0 (lint) |
+| Windows | PowerShell 7.4.6+, Pester 6.2.0 | PSScriptAnalyzer 1.25.0 (lint) |
 
 ## Organização do código
 
@@ -28,7 +28,7 @@ Mantenha Linux e Windows em paridade de contrato. Decisões estruturais vão par
 
 ## Convenções
 
-- **TDD para regras de entrada:** escreva primeiro o caso em `tests/unit-validation-linux.sh` (ou `tests/validation-windows.ps1`), veja falhar e só então altere `Domain/Validation.*`.
+- **TDD para regras de entrada:** escreva primeiro o caso em `tests/unit-validation-linux.sh` (ou `tests/windows/Validation.Tests.ps1`), veja falhar e só então altere `Domain/Validation.*`.
 - **Bash:** evidência multilinha com `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas; `if/else` em vez de `cond && A || B`; nada de `! cmd` como asserção em testes com `set -e`.
 - **PowerShell:** nomes de variável não diferenciam maiúsculas; não reutilize o nome de um parâmetro tipado (`$report` sobrescreve `[scriptblock]$Report`).
 - Comentários e mensagens em português; novas funções com prefixo `ons_` (Bash) ou verbo aprovado + `Ons` no nome (PowerShell, por exemplo `Test-OnsCutMode`).
@@ -41,13 +41,18 @@ bash tests/lint-linux.sh    # ShellCheck, obrigatório na CI
 ```
 
 ```powershell
-pwsh -NoProfile -File ./tests/run-windows.ps1   # inclui o lint quando o PSScriptAnalyzer está instalado
+pwsh -NoProfile -File ./tests/run-windows.ps1   # Pester 6.2.0; inclui o lint quando o PSScriptAnalyzer está instalado
 pwsh -NoProfile -File ./tests/lint-windows.ps1  # PSScriptAnalyzer, obrigatório na CI
 ```
 
 Exclusões do PSScriptAnalyzer ficam em `PSScriptAnalyzerSettings.psd1`, cada uma com o motivo.
 
 A CI (`.github/workflows/ci.yml`) roda as duas suítes em todo pull request. Testes de impressoras, USB, SMART e bateria em hardware real exigem autorização do proprietário do equipamento; nunca automatize ações físicas na CI.
+
+## Laudo e releases
+
+- O layout do laudo fica em `src/templates/report/`; mude o template, não o código dos `ReportService`.
+- Release: atualize `VERSION` e a seção `## X.Y.Z` do `CHANGELOG.md` no `main`, rode `scripts/release.sh X.Y.Z` e envie a tag (`--push`). A CI publica pacotes e `SHA256SUMS`.
 
 ## Pull requests
 

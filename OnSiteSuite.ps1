@@ -43,5 +43,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'src/windows/Runner.ps1')
-$dependencies = New-OnsWindowsDependencies
-Start-OnsWindows -Dependencies $dependencies -RootPath $PSScriptRoot -Tests $Tests -All:$All -ListTests:$ListTests -InfoOnly:$InfoOnly -ShowInfo:$ShowInfo -Online:$Online -Client $Client -Ticket $Ticket -Technician $Technician -Serial $Serial -Symptom $Symptom -Output $Output -NonInteractive:$NonInteractive -UsbMonitor:$UsbMonitor -UsbMonitorWorker:$UsbMonitorWorker -UsbTerminal $UsbTerminal -UsbInterval $UsbInterval -UsbSamples $UsbSamples -UsbBaseline $UsbBaseline -PrintQueue $PrintQueue -PrintCount $PrintCount -PrintBrand $PrintBrand -PrintModel $PrintModel -EscPosRaw:$EscPosRaw -CutAfterEach:$CutAfterEach -CutMode $CutMode -YesPrint:$YesPrint -YesCut:$YesCut
+# Só os parâmetros informados seguem para o Controller; os padrões ficam em Get-OnsWindowsDefaultOptions.
+$values = @{}
+foreach ($entry in $PSBoundParameters.GetEnumerator()) {
+  if ($entry.Key -in [System.Management.Automation.PSCmdlet]::CommonParameters) { continue }
+  $values[$entry.Key] = if ($entry.Value -is [switch]) { $entry.Value.IsPresent } else { $entry.Value }
+}
+$options = New-OnsWindowsSessionOptions -RootPath $PSScriptRoot -Values $values
+Start-OnsWindows -Options $options -Dependencies (New-OnsWindowsDependencies)
