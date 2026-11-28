@@ -2,6 +2,7 @@
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $root=Split-Path -Parent $PSScriptRoot
+. (Join-Path $root 'src/windows/Domain/Validation.ps1')
 . (Join-Path $root 'src/windows/Domain/DiagnosticResult.ps1')
 . (Join-Path $root 'src/windows/Services/PrintService.ps1')
 . (Join-Path $root 'src/windows/Services/UsbAnalysisService.ps1')

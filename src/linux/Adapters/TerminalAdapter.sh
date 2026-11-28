@@ -2,6 +2,18 @@
 # Adaptador de terminais graficos (GNOME Console / kgx e equivalentes).
 # Adaptador de inicializacao do terminal grafico; coleta/relatorio seguem no worker.
 # A escolha explicita evita fallback silencioso em terminais diferentes do solicitado.
+# Resolve "auto" para o primeiro emulador instalado; valida o explícito.
+ons_resolve_terminal() {
+ local preferred="$1" candidate
+ if [[ "$preferred" != auto ]]; then
+  if command -v "$preferred" >/dev/null 2>&1; then printf '%s' "$preferred"; return 0; fi
+  printf 'Terminal solicitado indisponivel: %s. Instale-o ou use --foreground.\n' "$preferred" >&2; return 2
+ fi
+ for candidate in "${ONS_SUPPORTED_TERMINALS[@]:1}"; do
+  if command -v "$candidate" >/dev/null 2>&1; then printf '%s' "$candidate"; return 0; fi
+ done
+ printf 'Terminal grafico ausente: instale kgx (GNOME Console) ou use --foreground.\n' >&2; return 2
+}
 ons_launch_usb_terminal() {
  local root="$1" out="$2" interval="$3" samples="$4" preferred="${5:-auto}" baseline="${6:-}" terminal command_line
  local launch_dir launch_ack launch_log launcher_pid started=0 attempt
@@ -11,21 +23,10 @@ ons_launch_usb_terminal() {
  if [[ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
   printf 'Ambiente grafico nao detectado. Use ./onsite.sh --usb-monitor --foreground\n' >&2; return 2
  fi
- case "$preferred" in
-  auto)
-   for terminal in kgx gnome-terminal konsole xfce4-terminal xterm; do
-    command -v "$terminal" >/dev/null 2>&1 && break
-   done
-   if ! command -v "$terminal" >/dev/null 2>&1; then
-    printf 'Terminal grafico ausente: instale kgx (GNOME Console) ou use --foreground.\n' >&2; return 2
-   fi ;;
-  kgx|gnome-terminal|konsole|xfce4-terminal|xterm)
-   terminal="$preferred"
-   if ! command -v "$terminal" >/dev/null 2>&1; then
-    printf 'Terminal solicitado indisponivel: %s. Instale-o ou use --foreground.\n' "$terminal" >&2; return 2
-   fi ;;
-  *) printf 'Terminal invalido: %s (auto|kgx|gnome-terminal|konsole|xfce4-terminal|xterm).\n' "$preferred" >&2; return 2 ;;
- esac
+ if ! ons_is_valid_terminal "$preferred"; then
+  printf 'Terminal invalido: %s (%s).\n' "$preferred" "$(IFS='|'; printf '%s' "${ONS_SUPPORTED_TERMINALS[*]}")" >&2; return 2
+ fi
+ terminal="$(ons_resolve_terminal "$preferred")" || return 2
  launch_dir="$(mktemp -d "${TMPDIR:-/tmp}/ons-usb-launch.XXXXXXXX")" || return 2
  chmod 700 "$launch_dir" 2>/dev/null || true
  launch_ack="$launch_dir/started"

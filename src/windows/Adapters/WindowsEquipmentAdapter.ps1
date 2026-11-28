@@ -1,4 +1,4 @@
-# OnSiteSuite 2.0.3 — identificação de equipamento via CIM (somente leitura).
+# OnSiteSuite — identificação de equipamento via CIM (somente leitura).
 # As consultas podem falhar em algumas políticas empresariais: nenhum campo é estimado.
 function Get-OnsSafeCim([string]$ClassName) {
   try { return (Get-CimInstance -ClassName $ClassName -ErrorAction Stop | Select-Object -First 1) }
@@ -71,7 +71,10 @@ function Get-OnsEquipmentInfo {
       $items += "$diskModel ($size)"
     }
     if ($items.Count -gt 0) { $storage = Convert-OnsDeviceValue ($items -join '; ') }
-  } catch { }
+  } catch {
+    # Armazenamento é opcional no painel: mantém o valor padrão, mas deixa o motivo visível com -Verbose.
+    Write-Verbose "Armazenamento não coletado: $($_.Exception.Message)"
+  }
   return [pscustomobject][ordered]@{
     sistemaOperacional=$os
     numeroSerie=$serial

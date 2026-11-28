@@ -37,7 +37,7 @@ function Read-OnsWindowsSelection {
 function Read-OnsWindowsChecklist([string[]]$Items) {
   $answers = New-Object 'System.Collections.Generic.List[object]'
   foreach ($item in $Items) {
-    do { $answer = (Read-Host "$item [S/N/NA]").Trim().ToUpperInvariant() } while ($answer -notin @('S','N','NA'))
+    do { $answer = (Read-Host "$item [S/N/NA]").Trim().ToUpperInvariant() } while ($answer -cnotin @('S','N','NA'))
     $answers.Add([pscustomobject]@{Item=$item;Resultado=$answer})
   }
   return $answers.ToArray()
@@ -52,7 +52,8 @@ function Read-OnsWindowsPrintOptions {
   if (-not $queue) { return [pscustomobject]@{Cancelled=$true} }
   $text=(Read-Host 'Quantidade [1/3/5 ou 1..100]').Trim()
   $number=0
-  if (-not [int]::TryParse($text,[ref]$number) -or $number -lt 1 -or $number -gt 100) {Write-Warning 'Quantidade inválida.';return [pscustomobject]@{Cancelled=$true}}
+  if (-not (Test-OnsPrintQueueName $queue)) {Write-Warning 'Nome de fila inválido.';return [pscustomobject]@{Cancelled=$true}}
+  if (-not [int]::TryParse($text,[ref]$number) -or -not (Test-OnsPrintCount $number)) {Write-Warning 'Quantidade inválida.';return [pscustomobject]@{Cancelled=$true}}
   $brand=(Read-Host 'Marca (ENTER = não identificado)').Trim()
   $model=(Read-Host 'Modelo (ENTER = não identificado)').Trim()
   if (-not $brand) {$brand='Não identificado'}

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Contrato de relatório v2: opcionalmente validado por Python jsonschema.
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT
 folder="$("$ROOT/onsite.sh" --tests system --quiet --output "$TMP")"
 file="$folder/relatorio.json"
-jq -e '.schemaVersion=="2.0" and .product=="OnSiteSuite" and .version=="2.2.0" and
+jq -e --arg version "$VERSION" '.schemaVersion=="2.0" and .product=="OnSiteSuite" and .version==$version and
   .equipamento.numeroSerie and (.tests|length==1) and .summary.total==1' "$file" >/dev/null
 if python3 -c 'import jsonschema' >/dev/null 2>&1; then
  python3 - "$ROOT/config/report.schema.json" "$file" <<'PY'

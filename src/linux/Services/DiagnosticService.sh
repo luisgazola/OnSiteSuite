@@ -13,6 +13,7 @@ ons_dispatch_probe() {
 }
 ons_run_one_probe() {
  local id="$1" title="$2" result_path="$3" errors_path="$4"
+ # shellcheck disable=SC2034 # lidas por make_result/probes via escopo dinâmico do Bash
  local CURRENT_TEST="$id" CURRENT_TITLE="$title"
  if ! ons_dispatch_probe "$id" > "$result_path" 2> "$errors_path"; then
    make_result 'INCONCLUSIVO' 'Falha ao executar o coletor' "$(head -c 1000 "$errors_path")" 'Verifique permissões e dependências específicas do teste.' > "$result_path"
@@ -23,7 +24,9 @@ ons_run_one_probe() {
 }
 ons_run_tests() {
  local catalog="$1" ids_csv="$2" results_file="$3" tmp_dir="$4" online="$5" symptom="$6" root="$7" quiet="$8" progress_cb="$9"
+ # shellcheck disable=SC2034 # lidas por make_result/probes via escopo dinâmico do Bash
  local ONS_CHECKLIST_PROMPT="${10}"
+ # shellcheck disable=SC2034 # lidas por make_result/probes via escopo dinâmico do Bash
  local ONLINE="$online" SYMPTOM="$symptom" ROOT_DIR="$root"
  local id title
  local -a selected

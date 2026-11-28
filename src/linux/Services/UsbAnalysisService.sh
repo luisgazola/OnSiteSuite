@@ -49,17 +49,16 @@ ons_usb_analyze() {
    }' "$logfile" > "$destination"
 }
 
+# Única regra de aceitação de baseline (usada pelo Controller e pela comparação).
 ons_usb_check_baseline() {
  jq -e '(.product=="OnSiteSuite" and .schemaVersion=="1.0" and (.metrics|type)=="object" and (.devices|type)=="array")' "$1" >/dev/null 2>&1 || {
-  printf 'Baseline USB inválido: use usb-resumo.json da v2.2.0.\n' >&2; return 2;
+  printf 'Baseline USB inválido: use um usb-resumo.json (schemaVersion 1.0).\n' >&2; return 2;
  }
 }
 
 ons_usb_compare() {
  local current="$1" baseline="$2" destination="$3"
- jq -e '(.product=="OnSiteSuite" and .schemaVersion=="1.0" and (.metrics|type)=="object" and (.devices|type)=="array")' "$baseline" >/dev/null 2>&1 || {
-   printf 'Baseline USB inválido: use um usb-resumo.json da v2.2.0.\n' >&2; return 2;
- }
+ ons_usb_check_baseline "$baseline" || return 2
  jq -n --slurpfile current "$current" --slurpfile previous "$baseline" '
    $current[0] as $c | $previous[0] as $p |
    {schemaVersion:"1.0",product:"OnSiteSuite",comparisonType:"USB_SESSION_DELTA",

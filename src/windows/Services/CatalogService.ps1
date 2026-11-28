@@ -10,8 +10,8 @@ function Resolve-OnsTests {
   if ([string]::IsNullOrWhiteSpace($Tests)) {
     $Tests = 'system,cpu,memory,storage,battery,network,usb,printer,drivers,security'
   }
+  if (-not (Test-OnsTestList $Tests)) { throw "Lista de testes inválida: $Tests (use ids separados por vírgula, ex.: system,cpu)" }
   $ids = @($Tests.Split(',') | ForEach-Object { $_.Trim() })
-  if ($ids.Count -eq 0 -or @($ids | Where-Object { -not $_ }).Count -gt 0) { throw 'Nenhum teste válido selecionado.' }
   $known = @($Catalog | ForEach-Object { $_.id })
   foreach ($id in $ids) { if ($id -notin $known) { throw "Teste desconhecido: $id" } }
   return $ids

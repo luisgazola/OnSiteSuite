@@ -2,6 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
+. (Join-Path $root 'src/windows/Domain/Validation.ps1')
 . (Join-Path $root 'src/windows/Services/UsbAnalysisService.ps1')
 $tmp=Join-Path ([IO.Path]::GetTempPath()) ('ons-usb-analysis-'+[guid]::NewGuid().ToString('N'))
 $null=New-Item -ItemType Directory -Path $tmp -Force

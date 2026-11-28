@@ -1,4 +1,4 @@
-# OnSiteSuite v2.0.3 — Adaptador de inventário Windows.
+# OnSiteSuite — Adaptador de inventário Windows.
 # Consultas locais e somente leitura; sem dependência de FieldServiceToolkit/FssState.
 # Valores desconhecidos/erros não são convertidos em estado "OK" artificialmente.
 function Get-OnsHardwareSnapshot {

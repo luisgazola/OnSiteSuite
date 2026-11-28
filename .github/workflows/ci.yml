@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux (Bash + jq)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Instalar dependências
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends jq shellcheck
+      - name: Versões
+        run: bash --version | head -1 && jq --version && shellcheck --version | sed -n 2p
+      - name: ShellCheck
+        run: bash tests/lint-linux.sh
+      - name: Testes
+        run: bash tests/run-linux.sh
+
+  windows:
+    name: Windows (PowerShell 7)
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Instalar PSScriptAnalyzer
+        shell: pwsh
+        run: Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Repository PSGallery -Scope CurrentUser -TrustRepository
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: ./tests/lint-windows.ps1
+      - name: Testes mockados
+        shell: pwsh
+        run: |
+          $PSVersionTable.PSVersion
+          ./tests/run-windows.ps1

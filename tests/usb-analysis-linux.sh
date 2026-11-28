@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 TMP="$(mktemp -d)"; trap 'rm -rf -- "$TMP"' EXIT
 source "$ROOT/src/linux/Services/UsbAnalysisService.sh"
 cat > "$TMP/events.jsonl" <<'DATA'
@@ -29,7 +30,7 @@ first="$(find "$TMP/reports" -name usb-resumo.json -print -quit)"
 [[ -s "$first" ]]
 jq -e '.metrics.reconnections==0 and .metrics.affectedDevices==0 and .initialDeviceCount==1' "$first" >/dev/null
 json="$(dirname "$first")/relatorio.json"
-jq -e '.schemaVersion=="2.0" and .version=="2.2.0" and .tests[0].id=="usb_monitor"' "$json" >/dev/null
+jq -e --arg version "$VERSION" '.schemaVersion=="2.0" and .version==$version and .tests[0].id=="usb_monitor"' "$json" >/dev/null
 ONS_USB_SYSFS="$TMP/sysfs" "$ROOT/onsite.sh" --usb-monitor --foreground --usb-interval 0.2 --usb-samples 2 --usb-baseline "$TMP/usb-resumo.json" --output "$TMP/compare" >/dev/null
 comparison="$(find "$TMP/compare" -name usb-comparacao.json -print -quit)"
 [[ -s "$comparison" ]]

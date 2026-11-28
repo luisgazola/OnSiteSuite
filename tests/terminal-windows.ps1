@@ -5,6 +5,9 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 . (Join-Path $root 'src/windows/Adapters/WindowsTerminalAdapter.ps1')
+# Fora do Windows (pwsh no Linux/macOS) não existe pwsh.exe: um dublê permite verificar só a
+# montagem dos argumentos. No Windows o executável real continua sendo exigido.
+if (-not $IsWindows) { function pwsh.exe { throw 'dublê: não deve ser executado' } }
 $specialOutput="C:\Temp\Teste com espaços & 'aspas'"
 foreach($terminal in @('PowerShell','CMD')) {
  $launch=New-OnsWindowsUsbLaunch -RootPath $root -Output $specialOutput -Interval 0.5 -Samples 3 -Terminal $terminal

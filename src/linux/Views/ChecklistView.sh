@@ -7,7 +7,7 @@ ons_prompt_checklist() {
     while :; do
       printf '%s [s/n/na]: ' "$q" >&2
       read -r answer || return 10
-      [[ "$answer" =~ ^(s|n|na)$ ]] && break
+      ons_is_valid_checklist_answer "$answer" && break
     done
     printf '%s: %s\n' "$q" "$answer"
   done

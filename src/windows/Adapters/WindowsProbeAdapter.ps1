@@ -97,9 +97,7 @@ function Invoke-OnsWindowsProbe {
    }
    'troubleshooting' {
     if (-not $Symptom) {return (New-OnsWindowsResult $Id $Title 'INCONCLUSIVO' 'Sintoma não informado (-Symptom)' '' @('Informe notebook_lento, sem_internet ou bateria.'))}
-    $key=$Symptom.Replace(' ','_').ToLowerInvariant()
-    if ($key -eq 'lento') {$key='notebook_lento'}
-    if ($key -eq 'rede' -or $key -eq 'wifi') {$key='sem_internet'}
+    $key=ConvertTo-OnsSymptomKey $Symptom
     $flows=Get-Content -Raw -Encoding UTF8 (Join-Path $RootPath 'config/troubleshooting-flows.json') | ConvertFrom-Json
     $prop=$flows.PSObject.Properties[$key]
     if ($null -eq $prop) {return (New-OnsWindowsResult $Id $Title 'INCONCLUSIVO' 'Sintoma sem fluxo definido' $Symptom)}

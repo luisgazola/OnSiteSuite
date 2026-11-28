@@ -24,10 +24,10 @@ config/troubleshooting-flows.json  Regras orientativas de troubleshooting
 
 ## Dependências e responsabilidades
 
-- **Controllers:** parâmetros, sessão e escolha de testes. Não consultam hardware diretamente.
-- **Views:** terminal, menu, painel do equipamento e feedback; não geram relatórios.
+- **Controllers:** parâmetros, sessão e escolha de testes. Não consultam hardware diretamente. No Linux, opções declaradas em `ONS_CLI_FLAGS`/`ONS_CLI_VALUES` e etapas separadas (`ons_parse_args`, `ons_validate_*`, `ons_execute_session`) — ver [ADR 0001](adr/0001-validacao-de-dominio-e-controller-modular.md).
+- **Views:** terminal, menu, painel do equipamento e feedback; não geram relatórios. No Linux, o menu e o assistente de impressão devolvem a escolha num array associativo do Controller (nameref), sem variáveis globais.
 - **Services:** validação do catálogo, diagnósticos e relatórios; recebem resultados dos Adapters.
-- **Domain:** validação, estados e modelo de resultados (`OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO`, `NAO_SUPORTADO`).
+- **Domain:** validação, estados e modelo de resultados (`OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO`, `NAO_SUPORTADO`). No Linux: `Constants.sh` (nomes, testes padrão, `ons_utc_now`), `Validation.sh` (regras `ons_is_valid_*` por regex, sem I/O) e `Result.sh` (contrato do resultado). No Windows: `Validation.ps1` (regras `Test-Ons*` e `ConvertTo-OnsSymptomKey`) e `DiagnosticResult.ps1` — ver [ADR 0002](adr/0002-paridade-de-validacao-no-windows.md).
 - **Adapters:** isolamento de CIM/PowerShell no Windows e `/proc`, `/sys` e ferramentas de sistema no Linux.
 - **App:** composição. No Windows usa scriptblocks para injeção; no Linux usa composição funcional por `source`.
 
@@ -44,18 +44,28 @@ As ferramentas opcionais de suporte não são carregadas automaticamente. O cole
 - Coletas locais e passivas por padrão; rede externa exige autorização, impressão física exige consentimento.
 - Sem criação de OS obrigatória, sem elevação automática de privilégios, sem reparos por padrão.
 - A remoção de shims internos (`Start.ps1`, `src/linux/probes.sh`, `src/linux/equipment.sh` e `src/windows/Equipment.ps1`) pode afetar integrações não oficiais que importavam arquivos internos. Veja [`CLEANUP_2.0.3.md`](CLEANUP_2.0.3.md).
-- O código PowerShell não foi executado em Windows real neste release. Há testes mockados em `tests/architecture-windows.ps1` e `tests/adapters-windows.ps1` para rodar em PowerShell 7.4.6.
+- O código PowerShell não foi executado em Windows real neste release. Os testes mockados (`tests/*-windows.ps1`) rodam na CI em `windows-2022`.
 
 ## Testes
 
 ```bash
-bash tests/run-linux.sh
+bash tests/run-linux.sh     # unitários, integração com dublês e lint (quando o ShellCheck está instalado)
+bash tests/lint-linux.sh    # ShellCheck
 ```
 
 ```powershell
-pwsh -NoProfile -File ./tests/architecture-windows.ps1
-pwsh -NoProfile -File ./tests/adapters-windows.ps1
+pwsh -NoProfile -File ./tests/run-windows.ps1
 ```
+
+| Arquivo | Cobertura |
+| :--- | :--- |
+| `tests/unit-validation-linux.sh`, `tests/validation-windows.ps1` | Regras de `Domain/Validation.*` |
+| `tests/controller-linux.sh` | Parsing e combinação de opções do `SessionController.sh` |
+| `tests/view-linux.sh` | Menu e assistente de impressão devolvendo a escolha por nameref |
+| `tests/regression-linux.sh` | Bugs corrigidos na refatoração |
+| `tests/*-linux.sh` restantes, `tests/*-windows.ps1` restantes | Serviços, adaptadores e CLI com dublês (sysfs, `lp`, `kgx`, CIM, spooler) |
+
+A CI (`.github/workflows/ci.yml`) executa as duas suítes em pull requests e pushes no `main`.
 
 ## Novos casos de uso — v2.1.0
 

@@ -1,46 +1,59 @@
 # Contribuindo com o OnSiteSuite
 
-O OnSiteSuite é um projeto de automação, diagnóstico e documentação para Field Service mantido pela Excelsior Soluções em Tecnologia. Contribuições de técnicos, entusiastas e desenvolvedores são bem-vindas.
+O OnSiteSuite é um projeto pessoal de Luís Fernando Gazola, aberto sob a licença MIT e parte do ecossistema de iniciativas da Excelsior Soluções em Tecnologia. Contribuições de técnicos, entusiastas e desenvolvedores são bem-vindas.
 
 ## Antes de implementar
 
-- Abra uma issue descrevendo comportamento esperado, plataforma, impactos e como reproduzir sem dados pessoais.
-- Preserve o contrato `config/report.schema.json`, os IDs `config/tests.json` e a semântica dos estados de diagnóstico.
-- Evite elevar privilégios, reparar equipamentos, conectar à internet, imprimir ou alterar estado físico sem consentimento explícito.
-- Use versões específicas, sem `latest`; introduza dependências somente quando houver benefício mensurável.
+- Abra uma [issue](https://github.com/luisgazola/OnSiteSuite/issues) descrevendo o comportamento esperado, a plataforma, o impacto e como reproduzir, **sem dados pessoais nem números de série**.
+- Preserve o contrato `config/report.schema.json` (`schemaVersion` 2.0), os IDs de `config/tests.json` e a semântica dos estados de diagnóstico.
+- Não eleve privilégios, não repare equipamentos, não acesse a internet, não imprima e não altere estado físico sem consentimento explícito.
+- Fixe versões (sem `latest`) e só introduza dependências com benefício claro.
 
-## Organização de código
+## Ambiente
 
-- `Controllers`: fluxo de sessão, opções e chamadas a services.
-- `Views`: menu, terminal e checklist; sem acesso direto a hardware/arquivos de laudo.
-- `Services`: orquestração dos diagnósticos e relatórios; sem tela interativa.
-- `Domain`: contratos, modelos e estados.
-- `Adapters`: coleta do sistema operacional e interfaces próprias da plataforma.
+| Plataforma | Necessário | Opcional |
+| :--- | :--- | :--- |
+| Linux | Bash 5.2+, `jq` 1.7+, `script` (util-linux) para os testes de terminal | ShellCheck (lint), `python3 -m jsonschema` (contrato JSON), PowerShell 7 para rodar `tests/run-windows.ps1` no Linux |
+| Windows | PowerShell 7.4.6+ | PSScriptAnalyzer 1.25.0 (lint) |
 
-Mantenha Windows e Linux em paridade de contrato. Não reintroduza `src/Services` ou a inicialização `FssState`. Implemente coletores por adaptadores explícitos e preserve o contrato JSON 2.0.
+## Organização do código
+
+- `Controllers`: opções da sessão, validação da combinação de opções e fluxo; não acessam hardware.
+- `Views`: menu, painel, perguntas e mensagens; devolvem escolhas ao Controller, sem coletar hardware nem gravar laudos.
+- `Services`: diagnósticos, monitor USB, impressão e relatórios; não leem a entrada do terminal.
+- `Domain`: contrato de resultado, constantes e regras de validação puras (`Validation.sh` / `Validation.ps1`).
+- `Adapters`: acesso ao sistema operacional (`/proc`, `/sys`, CUPS, CIM, WinSpool).
+
+Mantenha Linux e Windows em paridade de contrato. Decisões estruturais vão para `docs/adr/`.
+
+## Convenções
+
+- **TDD para regras de entrada:** escreva primeiro o caso em `tests/unit-validation-linux.sh` (ou `tests/validation-windows.ps1`), veja falhar e só então altere `Domain/Validation.*`.
+- **Bash:** evidência multilinha com `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas; `if/else` em vez de `cond && A || B`; nada de `! cmd` como asserção em testes com `set -e`.
+- **PowerShell:** nomes de variável não diferenciam maiúsculas; não reutilize o nome de um parâmetro tipado (`$report` sobrescreve `[scriptblock]$Report`).
+- Comentários e mensagens em português; novas funções com prefixo `ons_` (Bash) ou verbo aprovado + `Ons` no nome (PowerShell, por exemplo `Test-OnsCutMode`).
 
 ## Testar
 
-Linux:
-
 ```bash
-bash tests/run-linux.sh
+bash tests/run-linux.sh     # suíte Linux completa (lint incluído quando o ShellCheck está instalado)
+bash tests/lint-linux.sh    # ShellCheck, obrigatório na CI
 ```
-
-Windows com PowerShell 7:
 
 ```powershell
-pwsh -NoProfile -File ./tests/architecture-windows.ps1
-pwsh -NoProfile -File ./tests/adapters-windows.ps1
+pwsh -NoProfile -File ./tests/run-windows.ps1   # inclui o lint quando o PSScriptAnalyzer está instalado
+pwsh -NoProfile -File ./tests/lint-windows.ps1  # PSScriptAnalyzer, obrigatório na CI
 ```
 
-Testes de impressoras, USB, SMART e bateria exigem registro de hardware e consentimento, nunca automatize ações físicas nos pipelines CI.
+Exclusões do PSScriptAnalyzer ficam em `PSScriptAnalyzerSettings.psd1`, cada uma com o motivo.
+
+A CI (`.github/workflows/ci.yml`) roda as duas suítes em todo pull request. Testes de impressoras, USB, SMART e bateria em hardware real exigem autorização do proprietário do equipamento; nunca automatize ações físicas na CI.
 
 ## Pull requests
 
-Crie uma branch (por exemplo, `refactor/windows-report-service`), documente alterações e evidências de teste, siga Conventional Commits (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`) e não inclua `Reports/`, logs, arquivos `.env`, chaves nem dados de clientes. Consulte `SECURITY.md` para reporte responsável.
+- Crie uma branch descritiva (por exemplo, `refactor/windows-report-service`).
+- Use Conventional Commits: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `ci:`, `chore:`.
+- Descreva o que mudou, os testes executados e o que **não** foi verificado; atualize o `CHANGELOG.md` (seção "Não lançado").
+- Não inclua `Reports/`, logs, `.env`, chaves nem dados de clientes. Evidência de hardware real só com autorização e sem identificadores sensíveis.
 
-
-### Testes da v2.2.0
-
-No Linux: `bash tests/run-linux.sh`. No Windows com PowerShell 7: `pwsh -NoProfile -File .\tests\run-windows.ps1`. Inclua evidência real de hardware na descrição de PR apenas com autorização do proprietário do equipamento e sem identificadores sensíveis.
+Relatos de segurança: [SECURITY.md](SECURITY.md). Conduta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

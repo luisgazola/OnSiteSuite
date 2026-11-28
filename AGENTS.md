@@ -1,0 +1,35 @@
+# AGENTS.md — OnSiteSuite
+
+Complementa o `AGENTS.md` da raiz do workspace.
+
+## Stack
+
+- Linux: Bash 5.2+ e `jq` 1.7+ (`src/linux`). Windows: PowerShell 7.4.6 (`src/windows`).
+- Arquitetura MVC + Service Layer: `Controllers`, `Views`, `Services`, `Domain`, `Adapters`, `App/Bootstrap` (ver `docs/ARCHITECTURE.md`).
+
+## Comandos
+
+```bash
+bash tests/run-linux.sh              # suíte Linux completa (sem rede, impressão ou hardware real)
+bash tests/unit-validation-linux.sh  # regras de validação
+bash tests/controller-linux.sh       # parsing e combinação de opções
+bash tests/view-linux.sh             # menu e assistente de impressão
+bash tests/lint-linux.sh             # ShellCheck (exige shellcheck instalado)
+```
+
+```bash
+pwsh -NoProfile -File tests/run-windows.ps1   # suíte Windows (dublês) + lint opcional
+pwsh -NoProfile -File tests/lint-windows.ps1  # PSScriptAnalyzer 1.25.0
+```
+
+## Regras do projeto
+
+- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1`, com teste em `tests/unit-validation-linux.sh` / `tests/validation-windows.ps1` antes da implementação.
+- PowerShell 7.6.6 (`app-shells/pwsh`, compilado no Gentoo) está instalado nesta máquina: rode `pwsh -NoProfile -File tests/run-windows.ps1` antes do push. Os testes usam dublês; a CI (`windows-2022`) continua sendo a verificação no Windows real do runner.
+- Rede desta máquina: IPv6 até a PowerShell Gallery não completa; para `Find-PSResource`/`Install-PSResource`, use `DOTNET_SYSTEM_NET_DISABLEIPV6=1` no processo do `pwsh`.
+- PowerShell: não reutilize o nome de um parâmetro tipado como variável local (nomes não diferenciam maiúsculas).
+- Views devolvem escolhas por nameref (array associativo do chamador), sem variáveis globais.
+- Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.
+- Adapters não imprimem menus; Views não coletam hardware; Services não leem stdin.
+- Nunca imprimir de verdade nem acionar guilhotina em testes: use os mocks de `lp`/`kgx`.
+- Não executar `scripts/publish-github.sh` sem pedido explícito (faz push e tag).

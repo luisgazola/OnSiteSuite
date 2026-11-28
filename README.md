@@ -1,170 +1,102 @@
-<div align="center">
+<p align="right">
+  <strong>Português</strong> | <a href="README.en-US.md">English</a>
+</p>
 
-# OnSiteSuite
+<h1 align="center">O N S I T E S U I T E</h1>
 
-### Diagnóstico, troubleshooting e automação técnica para Field Service e suporte de TI
+<p align="center">
+  <strong>Diagnóstico, troubleshooting e evidências técnicas para Field Service e suporte de TI — local, offline e multiplataforma.</strong>
+  <br/>
+  <sub>Bash + jq no Linux, PowerShell 7 no Windows. Relatórios JSON, TXT e HTML sem servidor, conta ou internet.</sub>
+</p>
 
-**Uma suíte open source e multiplataforma para investigar problemas, organizar procedimentos e documentar evidências técnicas.**
+<p align="center">
+  <a href="CHANGELOG.md"><img alt="Versão 2.2.0" src="https://img.shields.io/badge/vers%C3%A3o-2.2.0-2563eb?style=flat-square"></a>
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square"></a>
+  <img alt="Plataformas Windows e Linux" src="https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-475569?style=flat-square">
+  <img alt="Bash 5.2+ e PowerShell 7" src="https://img.shields.io/badge/Bash%205.2%2B%20%7C%20PowerShell%207-7c3aed?style=flat-square">
+  <img alt="Execução local e offline" src="https://img.shields.io/badge/execu%C3%A7%C3%A3o-local%20%7C%20offline-0891b2?style=flat-square">
+</p>
 
-**Projeto pessoal de Luís Fernando Gazola**, integrado ao ecossistema de iniciativas da **Excelsior Soluções em Tecnologia**
+<p align="center">
+  <a href="#por-que-o-onsitesuite">Por quê</a> ·
+  <a href="#início-rápido">Início rápido</a> ·
+  <a href="#o-que-o-projeto-oferece">Recursos</a> ·
+  <a href="#relatórios-e-evidências">Relatórios</a> ·
+  <a href="#arquitetura">Arquitetura</a> ·
+  <a href="#estado-e-testes">Estado e testes</a> ·
+  <a href="#desenvolvimento">Desenvolvimento</a>
+</p>
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-2.2.0-2563eb)](CHANGELOG.md)
-[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a)](LICENSE)
-![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-475569)
-![Tecnologias](https://img.shields.io/badge/PowerShell%207-%2B%20Bash-7c3aed)
-![Operação](https://img.shields.io/badge/execu%C3%A7%C3%A3o-local%20%7C%20offline-0891b2)
+**O OnSiteSuite reúne num único fluxo a identificação do equipamento, sondagens de hardware e sistema, monitoramento USB, testes de impressão supervisionados e a geração de laudos — mantendo o técnico responsável pela interpretação e pelas decisões.**
 
-[Visão geral](#visão-geral) · [Aplicações](#onde-o-onsitesuite-é-útil) · [Recursos](#o-que-o-projeto-oferece) · [Instalação](#comece-a-usar) · [Arquitetura](#arquitetura-e-tecnologias) · [Contribuir](#contribua-com-o-projeto)
+Nasceu da experiência prática de **Luís Fernando Gazola** com Field Service e evoluiu do FieldServiceToolkit. É um projeto pessoal, integrado ao ecossistema de iniciativas da **Excelsior Soluções em Tecnologia**, e funciona de forma independente: não exige ExcelsiorDesk, servidor, banco de dados, conta nem internet.
 
-**[Repositório](https://github.com/luisgazola/OnSiteSuite)** · **[Versões](https://github.com/luisgazola/OnSiteSuite/tags)** · **[Evolução do projeto](docs/ROADMAP.md)**
-
-</div>
+> **Maturidade:** a linha Linux tem suíte automatizada executada localmente e na CI. No Windows, os testes automatizados usam CIM, spooler e USB simulados; o uso prático da linha 2.1.0 foi relatado pelo mantenedor, e os recursos da 2.2.0 ainda não foram homologados em Windows real. Impressão física e guilhotina não são consideradas homologadas por testes simulados.
 
 ---
 
-## Visão geral
+## Por que o OnSiteSuite?
 
-O **OnSiteSuite** é um projeto autoral de software voltado à **operação e ao diagnóstico técnico de computadores, sistemas operacionais e periféricos**. Foi criado para apoiar profissionais que precisam investigar incidentes, verificar o estado de equipamentos, executar procedimentos de troubleshooting e produzir registros claros do trabalho realizado.
+| Problema | O que acontece | Como o OnSiteSuite resolve |
+| :--- | :--- | :--- |
+| Diagnóstico espalhado em comandos, utilitários e anotações | Cada técnico investiga de um jeito e o registro se perde | Catálogo único de testes (`config/tests.json`) com os mesmos IDs no Linux e no Windows |
+| "Funciona" sem evidência | Chamado encerrado sem prova do que foi verificado | Laudo JSON/TXT/HTML com estado, evidência e recomendação por teste |
+| Sondagem confundida com teste físico | Impressora listada vira "impressora OK" | Estados `OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO` e `NAO_SUPORTADO`, e limites explícitos em cada resultado |
+| Desconexões USB intermitentes | Difícil provar quando e quantas vezes o dispositivo caiu | Monitor USB por amostragem com eventos, reconexões por dispositivo e comparação entre sessões |
+| Ações físicas acidentais | Papel gasto ou guilhotina acionada sem querer | Impressão exige `--yes-print`; corte exige RAW ESC/POS, `--cut-after-each` e `--yes-cut` |
+| Ferramenta que exige servidor ou nuvem | Não funciona em campo, sem rede | Execução local; rede externa só com `--online` / `-Online` |
 
-A ferramenta reúne em um único fluxo tarefas frequentemente espalhadas por comandos do sistema, utilitários de fabricantes e anotações manuais. Pode ser utilizada em atendimentos presenciais, bancadas de manutenção, laboratórios, help desks e atividades de suporte à infraestrutura.
+---
 
-Seu objetivo é **reduzir atividades repetitivas, melhorar a consistência dos diagnósticos e facilitar a coleta de evidências**, mantendo o técnico responsável pela interpretação e pelas decisões.
-
-O projeto surgiu da experiência prática de **Luís Fernando Gazola** com Field Service e evoluiu do **FieldServiceToolkit**. É mantido como iniciativa pessoal e faz parte do ecossistema de projetos da **Excelsior Soluções em Tecnologia**. O funcionamento do OnSiteSuite é independente: **não exige ExcelsiorDesk, servidor, conta, banco de dados nem conexão à internet**. Integrações entre produtos são possibilidades de evolução, não requisitos da versão atual.
-
-### Princípios do projeto
-
-- **Utilidade em campo:** comandos objetivos e seleção de testes conforme o problema.
-- **Diagnóstico responsável:** distinguir medições, observações, hipóteses e limitações.
-- **Offline por padrão:** execução e geração de relatórios no equipamento local.
-- **Multiplataforma:** experiência equivalente em Windows e Linux, respeitando as APIs de cada sistema.
-- **Modularidade:** recursos organizados em camadas para facilitar testes e manutenção.
-- **Evidências portáveis:** arquivos estruturados que podem acompanhar atendimentos e análises futuras.
-- **Software aberto:** código acessível para estudo, auditoria e colaboração sob a licença MIT.
-
-## Onde o OnSiteSuite é útil
-
-| Cenário | Aplicação prática |
-|---|---|
-| **Field Service e suporte presencial** | Identificar o equipamento, selecionar verificações e registrar o atendimento. |
-| **Help Desk e troubleshooting** | Investigar sintomas de lentidão, rede, bateria, armazenamento, drivers e periféricos. |
-| **Assistência técnica e bancada** | Repetir procedimentos de inspeção e comparar evidências entre sessões. |
-| **Infraestrutura e suporte corporativo** | Consultar indicadores locais de sistema, hardware, serviços e eventos. |
-| **Periféricos e dispositivos USB** | Observar conexões, desconexões e reconexões durante um teste controlado. |
-| **Desenvolvimento e aprendizado** | Estudar automação multiplataforma, arquitetura modular, testes e geração de relatórios. |
-
-## O que o projeto oferece
-
-As funcionalidades atuais estão agrupadas por **capacidade técnica**, e não por um único tipo de equipamento.
-
-| Área | Capacidades disponíveis na v2.2.0 |
-|---|---|
-| **Inventário e contexto** | Sistema operacional, fabricante, modelo, número de série/Service Tag quando disponíveis, CPU, memória e armazenamento. |
-| **Hardware e saúde do sistema** | Sondagens de processador, memória, unidades de armazenamento, SMART opcional e bateria; dependem das informações expostas pelo equipamento. |
-| **Sistema operacional e infraestrutura** | Inspeção de rede, dispositivos, drivers, logs e indicadores locais de segurança. |
-| **Periféricos** | Identificação de USB, impressoras, áudio e monitores; certos testes são apenas de enumeração, sem validação física completa. |
-| **Monitoramento e observabilidade** | Sessões de observação USB, eventos cronológicos, estatísticas por dispositivo e comparação opcional entre sessões. |
-| **Troubleshooting orientado** | Fluxos por sintoma e checklist físico supervisionado, sem reparos automáticos. |
-| **Validação de impressão** | Comprovantes numerados e envio ao spooler; corte ESC/POS opcional apenas com compatibilidade declarada e autorização explícita. |
-| **Documentação técnica** | Relatórios JSON, TXT e HTML, além de arquivos específicos de evidência quando aplicáveis. |
-
-> **Limites importantes:** uma sondagem não equivale a um teste laboratorial completo. Identificar uma impressora não comprova impressão física; listar um dispositivo de áudio não comprova reprodução; observar uma desconexão USB não identifica automaticamente o componente defeituoso. Os relatórios preservam essas distinções.
-
-### Como funciona
-
-```text
-Abrir o OnSiteSuite
-        │
-        ▼
-Identificar o equipamento e o ambiente
-        │
-        ▼
-Selecionar diagnóstico, monitoramento ou procedimento
-        │
-        ▼
-Coletar informações e evidências locais
-        │
-        ▼
-Revisar os resultados e as limitações
-        │
-        ▼
-Gerar relatórios e registrar conclusões do atendimento
-```
-
-O usuário pode operar pelo **menu interativo** ou por **parâmetros de linha de comando**, úteis para repetição de testes e automação autorizada. A criação de uma ordem de serviço é opcional.
-
-## Comece a usar
+## Início rápido
 
 ### Requisitos
 
-| Plataforma | Requisitos principais |
-|---|---|
-| **Linux** | Bash **5.2+**, `jq` **1.7+**; ferramentas de diagnóstico adicionais conforme o módulo escolhido. |
-| **Windows 10/11** | **PowerShell 7** (`pwsh.exe`); a versão de referência do projeto é **7.4.6**. Também há lançador para CMD. |
+| Plataforma | Requisitos |
+| :--- | :--- |
+| **Linux** | Bash **5.2+** e `jq` **1.7+**; ferramentas de diagnóstico adicionais conforme o teste (`lsblk`, `smartctl`, `lpstat`, `journalctl`…). |
+| **Windows 10/11** | **PowerShell 7** (`pwsh.exe`); versão de referência **7.4.6**. Há lançador para CMD. |
 
-O projeto não requer Docker, Kubernetes, serviço web, instalação de banco de dados ou privilégios administrativos para iniciar. Determinadas leituras de hardware podem exigir permissões específicas.
+Não requer Docker, serviço web, banco de dados nem privilégios administrativos para iniciar. Algumas leituras de hardware (SMART, logs) dependem de permissões.
 
 ### 1. Baixar o código
-
-**Com Git, usando a versão específica 2.2.0:**
 
 ```bash
 git clone --branch v2.2.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
-Outra opção é baixar o arquivo ZIP da versão no [repositório GitHub](https://github.com/luisgazola/OnSiteSuite/tags) e extrair os arquivos em uma pasta de sua preferência.
+Também é possível baixar o ZIP da versão nas [tags do repositório](https://github.com/luisgazola/OnSiteSuite/tags).
 
-### 2. Linux — Debian/Ubuntu, Fedora, Arch Linux e Gentoo
+### 2. Linux
 
-Instale a dependência básica `jq` usando **somente o comando da sua distribuição**:
+Instale o `jq` com o comando da sua distribuição:
 
 ```bash
-# Debian / Ubuntu
-sudo apt update && sudo apt install -y jq
-
-# Fedora
-sudo dnf install -y jq
-
-# Arch Linux
-sudo pacman -S --needed jq
-
-# Gentoo
-sudo emerge -av app-misc/jq
+sudo apt update && sudo apt install -y jq   # Debian / Ubuntu
+sudo dnf install -y jq                      # Fedora
+sudo pacman -S --needed jq                  # Arch Linux
+sudo emerge -av app-misc/jq                 # Gentoo
 ```
 
 Na pasta do projeto:
 
 ```bash
 chmod +x onsite.sh
-./onsite.sh                          # menu interativo
-./onsite.sh --info                   # identificação do equipamento
-./onsite.sh --list-tests             # catálogo de testes
+./onsite.sh                                  # menu interativo
+./onsite.sh --info                           # identificação do equipamento
+./onsite.sh --list-tests                     # catálogo de testes
 ./onsite.sh --tests system,cpu,memory,storage
-./onsite.sh --all                    # sondagens passivas
+./onsite.sh --all                            # todas as sondagens passivas
+./onsite.sh --tests troubleshooting --symptom "notebook lento"
+./onsite.sh --usb-monitor                    # monitor USB em outra janela
+./onsite.sh --usb-monitor --foreground       # monitor no terminal atual
 ```
 
-Para diagnosticar um sintoma ou executar um monitoramento supervisionado:
-
-```bash
-./onsite.sh --tests troubleshooting --symptom sem_internet
-./onsite.sh --usb-monitor            # monitor USB em segundo terminal
-./onsite.sh --usb-monitor --foreground  # monitor no terminal atual
-```
-
-No Gentoo com GNOME Console, é possível selecionar o terminal `kgx`:
-
-```bash
-./onsite.sh --usb-monitor --usb-terminal kgx
-```
-
-No monitor USB Linux, digite **`\q` e ENTER** para encerrar e salvar as evidências. O programa usa `kgx -- bash ...` para abrir a janela quando esse terminal é escolhido.
+No monitor USB, digite **`\q` e ENTER** para encerrar e salvar as evidências. Com GNOME Console, escolha o terminal com `--usb-terminal kgx`.
 
 ### 3. Windows — PowerShell 7 e CMD
-
-Abra o terminal na pasta do projeto e confirme que `pwsh.exe` está disponível.
-
-**PowerShell 7:**
 
 ```powershell
 pwsh --version
@@ -175,151 +107,177 @@ pwsh --version
 .\OnSiteSuite.ps1 -UsbMonitor -UsbTerminal PowerShell
 ```
 
-**Prompt de Comando (CMD):**
-
 ```bat
-pwsh --version
-OnSiteSuite.cmd
 OnSiteSuite.cmd -InfoOnly
-OnSiteSuite.cmd -ListTests
 OnSiteSuite.cmd -UsbMonitor -UsbTerminal CMD
 ```
 
-O **CMD funciona como lançador**: o motor de diagnósticos continua sendo o PowerShell 7. A aplicação não modifica automaticamente políticas de execução nem solicita elevação de privilégios.
+O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite não altera políticas de execução nem pede elevação de privilégios.
 
 ### Atalhos do menu
 
 | Atalho | Ação |
-|---|---|
-| **Números** | Alternar os testes desejados. |
-| `a` | Selecionar todas as sondagens passivas. |
-| `r` | Executar a seleção. |
-| `u` | Iniciar monitoramento USB em outra janela. |
-| `p` | Abrir o assistente de testes de impressão. |
-| `q` | Sair do menu principal. |
+| :--- | :--- |
+| Números | Alternar os testes desejados |
+| `a` | Selecionar todas as sondagens passivas |
+| `r` | Executar a seleção |
+| `u` | Iniciar o monitoramento USB em outra janela |
+| `p` | Abrir o assistente de testes de impressão |
+| `q` | Sair |
 
-Para consultar outras opções disponíveis, use `./onsite.sh --help` no Linux ou `Get-Help .\OnSiteSuite.ps1` no PowerShell.
+<details>
+<summary><strong>Todas as opções da linha de comando (Linux)</strong></summary>
 
-## Módulos e procedimentos especializados
+| Opção | Efeito |
+| :--- | :--- |
+| `--list-tests` | Lista os códigos de testes |
+| `--info` / `--show-info` | Mostra a identificação do equipamento e sai / mostra também em execução não interativa |
+| `--tests a,b,c` / `--all` | Seleciona testes / todas as sondagens passivas |
+| `--interactive` | Abre a seleção no terminal |
+| `--online` | Autoriza sondagens de rede externas (ping e DNS) |
+| `--client`, `--ticket`, `--technician`, `--serial` | Dados opcionais do atendimento |
+| `--symptom TEXTO` | Fluxo guiado: `notebook_lento`, `sem_internet` ou `bateria` (aceita texto natural, como "Notebook Lento") |
+| `--output DIRETÓRIO` | Destino dos relatórios (padrão: `Reports/`) |
+| `--print-test FILA --yes-print` | Envia comprovantes de teste à fila CUPS |
+| `--print-count N` | 1 a 100 comprovantes (padrão: 1) |
+| `--print-brand`, `--print-model` | Marca e modelo da impressora no comprovante |
+| `--escpos-raw` | Envio RAW ESC/POS, só para impressora compatível |
+| `--cut-after-each --yes-cut` / `--cut-mode full\|partial` | Guilhotina após cada comprovante / tipo de corte |
+| `--usb-monitor` / `--foreground` | Monitor USB em outra janela / no terminal atual |
+| `--usb-terminal NOME` | `auto`, `kgx`, `gnome-terminal`, `konsole`, `xfce4-terminal` ou `xterm` |
+| `--usb-interval S` / `--usb-samples N` | Intervalo de 0.2 a 60 s / limite de amostras (0 a 100000) |
+| `--usb-baseline ARQUIVO` | Compara com um `usb-resumo.json` anterior |
+| `--quiet` | Mostra apenas o caminho do relatório |
 
-O OnSiteSuite foi planejado como uma suíte extensível. Alguns recursos exigem comandos próprios e dependências opcionais:
+No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -Full`.
 
-- **Monitoramento e análise USB:** eventos de conexão/desconexão, contagem de reconexões, `usb-resumo.json` e comparação com sessões anteriores via `--usb-baseline` (Linux) ou `-UsbBaseline` (Windows).
-- **Testes de impressão:** lotes de comprovantes com quantidade configurável, mediante autorização; no Linux, requer fila de impressão CUPS para o envio convencional.
-- **Guilhotina ESC/POS:** opcional e restrita a dispositivos e filas compatíveis com RAW; requer confirmação específica do técnico. O aceite de um trabalho pela fila não garante corte ou impressão física.
-- **Troubleshooting por sintomas:** orientações e verificações que podem complementar o diagnóstico, sem executar reparos automaticamente.
-
-Exemplos de comandos especializados:
-
-```bash
-# Linux: comparar uma sessão USB com uma referência anterior
-./onsite.sh --usb-monitor --usb-baseline '/caminho/usb-resumo.json'
-
-# Linux: imprimir um único comprovante, sem comando de corte
-./onsite.sh --print-test NOME_DA_FILA --print-count 1 --yes-print
-```
-
-```powershell
-# Windows: monitor com comparação de referência
-.\OnSiteSuite.ps1 -UsbMonitor -UsbBaseline 'C:\Laudos\usb-resumo.json'
-
-# Windows: enviar um comprovante para uma impressora configurada
-.\OnSiteSuite.ps1 -PrintQueue 'Minha Impressora' -PrintCount 1 -YesPrint
-```
-
-Para instruções detalhadas, parâmetros, cuidados de impressão e limites técnicos, consulte as [notas da v2.1.0](docs/RELEASE_2.1.0.md) e as [notas da v2.2.0](docs/RELEASE_2.2.0.md).
-
-## Relatórios e evidências
-
-Cada execução pode produzir relatórios locais em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de saída escolhido pelo operador.
-
-| Arquivo | Utilização |
-|---|---|
-| `relatorio.json` | Registro estruturado para consulta, arquivamento e possíveis integrações. |
-| `relatorio.txt` | Resumo legível e fácil de anexar a um chamado. |
-| `relatorio.html` | Visualização do laudo em navegador local. |
-| `usb-eventos.jsonl` | Histórico de eventos quando o monitor USB é executado. |
-| `usb-resumo.json` | Estatísticas por dispositivo em sessões de diagnóstico USB. |
-| `usb-comparacao.json` | Diferenças observadas quando há uma sessão-base informada. |
-| `comprovante-impressao.txt` | Modelo de comprovante associado aos testes de impressão. |
-
-O contrato principal permanece em **`schemaVersion: "2.0"`**, enquanto a versão do aplicativo é **2.2.0**. Os resultados usam estados padronizados: `OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO` e `NAO_SUPORTADO`.
-
-**Atenção à privacidade:** os laudos podem conter número de série, nomes de equipamentos, dados de rede e identificação de dispositivos. Revise o conteúdo antes de compartilhar e aplique as regras de proteção de dados da organização.
-
-## Arquitetura e tecnologias
-
-O projeto adota **MVC adaptado à interface de terminal + Service Layer**, com separação entre coordenação, apresentação, regras de aplicação, contratos e acesso ao sistema operacional.
-
-```text
-OnSiteSuite
-├── Entradas: onsite.sh | OnSiteSuite.ps1 | OnSiteSuite.cmd
-├── Controllers / Views     → fluxo de sessão e interface
-├── Services                → diagnósticos, monitoramento, relatórios
-├── Domain                  → contratos, estados e validações
-├── Adapters                → Linux (/proc, /sys, CUPS) e Windows (CIM, WinSpool)
-├── config/                 → catálogo, fluxos orientativos, schema JSON
-├── tests/                  → regressão e testes de serviços/adaptadores
-└── docs/                   → arquitetura, evolução, segurança e releases
-```
-
-**Tecnologias principais:** PowerShell 7, Bash, JSON, ferramentas nativas dos sistemas operacionais e C# restrito ao adaptador RAW de impressão no Windows. A execução normal é local e não depende de uma API externa.
-
-A arquitetura foi concebida para permitir evolução por módulos e automação de testes, sem impor microserviços ou dependências desnecessárias. Veja [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-## Qualidade, status e limitações
-
-- **Linux:** testes de regressão automatizados, análises USB e impressão simulada executados no desenvolvimento da v2.2.0.
-- **Windows:** funcionamento prático da linha **2.1.0** confirmado pelo mantenedor; os módulos novos de análise USB da **2.2.0** precisam de validação própria em ambiente Windows.
-- **Equipamentos e periféricos:** resultados variam conforme permissões, firmware, drivers e suporte a protocolos. Impressão física e guilhotina não são consideradas homologadas apenas por testes simulados.
-- **Segurança operacional:** as coletas são predominantemente passivas. Rede externa e operações físicas, como impressão e corte, exigem opções explícitas.
-- **Escopo:** o OnSiteSuite não substitui equipamentos de medição, ferramentas oficiais de fabricantes, perícia ou certificação de hardware.
-
-Para verificar o código após baixá-lo:
-
-```bash
-# Linux
-bash tests/run-linux.sh
-```
-
-```powershell
-# Windows — PowerShell 7
-pwsh -NoProfile -File .\tests\run-windows.ps1
-```
-
-A execução e o resultado dos testes em sua máquina devem ser registrados separadamente dos resultados simulados. Consulte [validação da v2.2.0](docs/VALIDATION_2.2.0.md), [`CHANGELOG.md`](CHANGELOG.md) e [`SECURITY.md`](SECURITY.md).
-
-## Evolução do projeto
-
-O desenvolvimento segue um roadmap incremental: melhoria dos diagnósticos, observabilidade de dispositivos, laboratório de periféricos, histórico e comparação de laudos, experiência de terminal, qualidade e distribuição. Uma interface gráfica e integrações opcionais com sistemas de atendimento são possibilidades futuras.
-
-As funcionalidades planejadas **não devem ser confundidas com recursos já implementados**. Consulte [`docs/ROADMAP.md`](docs/ROADMAP.md) e as [issues do repositório](https://github.com/luisgazola/OnSiteSuite/issues).
-
-## Contribua com o projeto
-
-O OnSiteSuite também é um espaço de colaboração e aprendizado em engenharia de software aplicada a problemas reais de TI.
-
-São bem-vindas contribuições em compatibilidade de hardware, testes Windows/Linux, diagnósticos, acessibilidade, documentação, manutenção de adaptadores, novos fluxos de troubleshooting e revisão de segurança.
-
-Para contribuir, abra uma [issue](https://github.com/luisgazola/OnSiteSuite/issues) com o cenário e os resultados observados, ou proponha alterações por pull request. Não publique números de série, identificadores de clientes, logs sensíveis ou credenciais. Leia [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) e [`SECURITY.md`](SECURITY.md).
-
-## Autoria, referências e licença
-
-**OnSiteSuite** é um **projeto pessoal de Luís Fernando Gazola**, derivado e evoluído do FieldServiceToolkit. Faz parte do ecossistema de iniciativas da **Excelsior Soluções em Tecnologia**, preservando sua identidade autoral e sua operação independente.
-
-- **Autor e mantenedor:** [Luís Fernando Gazola](https://github.com/luisgazola)
-- **Repositório oficial:** [luisgazola/OnSiteSuite](https://github.com/luisgazola/OnSiteSuite)
-- **Licença do código:** [MIT](LICENSE)
-- **Documentação técnica:** [`docs/`](docs/ARCHITECTURE.md), [`CHANGELOG.md`](CHANGELOG.md) e [`docs/ROADMAP.md`](docs/ROADMAP.md)
-
-O projeto aplica princípios de código limpo, responsabilidade única, refatoração, testes de regressão e arquitetura em camadas. A documentação registra as decisões e limitações existentes; não implica certificação formal dos equipamentos diagnosticados.
+</details>
 
 ---
 
-<div align="center">
+## O que o projeto oferece
 
-**OnSiteSuite — Diagnósticos mais consistentes. Evidências mais claras. Suporte técnico mais eficiente.**
+| Área | Capacidades | Estado |
+| :--- | :--- | :--- |
+| **Inventário** | Sistema operacional, fabricante, modelo, número de série / Service Tag quando disponíveis, CPU, memória e armazenamento | Implementado (Linux e Windows) |
+| **Hardware e sistema** | CPU, RAM, discos, SMART opcional, bateria, rede local, drivers, áudio, monitores, logs e indicadores de segurança | Implementado; depende do que o equipamento expõe |
+| **Periféricos** | Enumeração de USB, impressoras, áudio e monitores | Implementado; enumeração não é teste físico |
+| **Monitoramento USB** | Eventos de conexão/desconexão, reconexões por dispositivo, `usb-resumo.json` e comparação com sessão anterior | Implementado; amostragem pode perder eventos breves |
+| **Troubleshooting** | Fluxos por sintoma e checklist físico supervisionado, sem reparos automáticos | Implementado (orientativo) |
+| **Impressão** | Lotes numerados de 1 a 100 comprovantes via CUPS (Linux) ou spooler (Windows); RAW ESC/POS e guilhotina opcionais | Implementado; aceite pelo spooler não confirma impressão nem corte físicos |
+| **Laudos** | JSON (`schemaVersion` 2.0), TXT e HTML com escape de conteúdo | Implementado |
 
-*Desenvolvido por Luís Fernando Gazola · Ecossistema Excelsior Soluções em Tecnologia*
+> **Limites:** identificar uma impressora não comprova impressão; listar áudio não comprova reprodução; observar uma desconexão USB não identifica o componente defeituoso. Os relatórios preservam essas distinções.
 
-</div>
+Mais detalhes nas notas da [v2.1.0](docs/RELEASE_2.1.0.md) e da [v2.2.0](docs/RELEASE_2.2.0.md).
+
+---
+
+## Relatórios e evidências
+
+Cada execução grava em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de `--output`.
+
+| Arquivo | Conteúdo |
+| :--- | :--- |
+| `relatorio.json` | Registro estruturado ([`config/report.schema.json`](config/report.schema.json), `schemaVersion` 2.0) |
+| `relatorio.txt` | Resumo legível para anexar a um chamado |
+| `relatorio.html` | Laudo para o navegador local |
+| `usb-eventos.jsonl` | Eventos do monitor USB |
+| `usb-resumo.json` | Estatísticas por dispositivo (`schemaVersion` 1.0) |
+| `usb-comparacao.json` | Diferenças em relação à sessão de referência |
+| `comprovante-impressao.txt` | Texto dos comprovantes enviados |
+
+No Linux, a pasta da sessão recebe permissão `0700` e os arquivos `0600`. No Windows, valem as permissões herdadas da pasta de destino.
+
+**Privacidade:** os laudos podem conter número de série, nomes de equipamentos, dados de rede e identificadores de dispositivos. Revise antes de compartilhar e siga as regras de proteção de dados aplicáveis (LGPD).
+
+---
+
+## Arquitetura
+
+**MVC adaptado ao terminal + Service Layer**, com a mesma divisão nas duas plataformas:
+
+```text
+onsite.sh | OnSiteSuite.ps1 | OnSiteSuite.cmd   entradas
+App/Bootstrap        composição das dependências
+Controllers          opções da sessão, validação da combinação e fluxo
+Views                menu, painel, perguntas e mensagens
+Services             diagnósticos, monitor USB, impressão e relatórios
+Domain               contrato de resultado, constantes e regras de validação
+Adapters             Linux (/proc, /sys, CUPS) e Windows (CIM, WinSpool)
+config/              catálogo de testes, fluxos de troubleshooting e JSON Schema
+```
+
+As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, lista de testes, sintoma) ficam em `Domain/Validation.sh` e `Domain/Validation.ps1`, como funções puras com testes próprios. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e nas decisões em [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md).
+
+---
+
+## Estado e testes
+
+| Tipo | Escopo | Onde roda |
+| :--- | :--- | :--- |
+| Unitário (Linux) | Validação de domínio, Controller e View | Local e CI |
+| Unitário (Windows) | Validação de domínio | CI (`windows-2022`) e local com `pwsh` no Linux |
+| Integração com dublês | CLI, relatórios, contrato JSON, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
+| Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) e local com `pwsh` no Linux |
+| Análise estática | ShellCheck nos scripts Linux; PSScriptAnalyzer no PowerShell | Local e CI |
+| Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** |
+
+```bash
+bash tests/run-linux.sh        # suíte Linux (inclui lint se o ShellCheck estiver instalado)
+bash tests/lint-linux.sh       # ShellCheck
+```
+
+```powershell
+pwsh -NoProfile -File .\tests\run-windows.ps1   # suíte Windows (inclui lint se o PSScriptAnalyzer estiver instalado)
+pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
+```
+
+A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Registros de validação por versão: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md).
+
+---
+
+## Documentação
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — camadas, responsabilidades e evolução
+- [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md) — decisões de arquitetura
+- [`docs/SECURITY.md`](docs/SECURITY.md) — consentimento, rede, impressão e privacidade
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — entregue e planejado
+- [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões
+- [`REPORT.md`](REPORT.md) e [`HANDOFF.md`](HANDOFF.md) — estado atual e próximos passos
+
+---
+
+## Solução de problemas
+
+| Sintoma | Causa provável | O que fazer |
+| :--- | :--- | :--- |
+| `Erro: jq é obrigatório` | `jq` não instalado | Instale com o comando da sua distribuição |
+| Monitor USB não abre outra janela | Sem ambiente gráfico ou terminal não instalado | Use `--usb-monitor --foreground` ou escolha `--usb-terminal` |
+| `Recusado: --print-test exige --yes-print` | Proteção contra impressão acidental | Acrescente `--yes-print` se a impressão for intencional |
+| SMART ou logs `INCONCLUSIVO` | Falta de permissão ou de `smartmontools` | Instale a ferramenta; execute com permissões autorizadas só se necessário |
+| `A seleção interativa requer terminal` | Execução sem TTY (automação) | Use `--tests` ou `--all` |
+
+---
+
+## Desenvolvimento
+
+Leia [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumo: uma regra nova de entrada começa por um teste em `tests/unit-validation-linux.sh` (ou `tests/validation-windows.ps1`); mantenha Linux e Windows em paridade de contrato; preserve os IDs de `config/tests.json` e o `schemaVersion` 2.0; use Conventional Commits. Instruções para agentes de IA em [`AGENTS.md`](AGENTS.md).
+
+Não publique números de série, dados de clientes, logs sensíveis ou credenciais em issues e PRs. Vulnerabilidades: [`SECURITY.md`](SECURITY.md).
+
+---
+
+## Colaboradores e origem
+
+Projeto pessoal de **Luís Fernando Gazola** ([luisgazola](https://github.com/luisgazola)), derivado do FieldServiceToolkit e parte do ecossistema de iniciativas da Excelsior Soluções em Tecnologia. Mantenedores em [`MAINTAINERS.md`](MAINTAINERS.md); titularidade e dependências em [`NOTICE.md`](NOTICE.md). Código de conduta em [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+
+## Licença
+
+Código sob a [licença MIT](LICENSE). Os resultados são auxiliares ao diagnóstico e não substituem validação física, ferramentas oficiais de fabricantes nem certificação de hardware.
+
+---
+
+<p align="center">
+  <em>Medir, registrar e explicar o que foi verificado — e deixar a decisão com quem está em campo.</em>
+</p>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# OnSiteSuite 2.0.3 — coletor de identificação somente leitura.
+# OnSiteSuite — coletor de identificação somente leitura.
 # Dependências: Bash, jq; utilitários básicos quando presentes. Sem rede/elevação.
 
 ons_clean() {
@@ -62,7 +62,7 @@ ons_linux_storage() {
 }
 
 ons_collect_equipment() {
-  local system serial service brand model chassis cpu memory storage os
+  local serial service brand model chassis cpu memory storage os
   os="$(ons_linux_os)"
   brand="$(ons_dmi sys_vendor)"
   model="$(ons_dmi product_name)"
