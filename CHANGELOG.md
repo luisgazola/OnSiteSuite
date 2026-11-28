@@ -1,6 +1,6 @@
 # Changelog
 
-## Não lançado — refatoração Linux
+## Não lançado — refatoração, validação e CI
 
 ### Corrigido
 
@@ -13,13 +13,21 @@
 
 ### Alterado
 
+- Windows: regras de entrada centralizadas em `src/windows/Domain/Validation.ps1` e baseline USB validado só por `Read-OnsUsbBaseline` ([ADR 0002](docs/adr/0002-paridade-de-validacao-no-windows.md)). O Controller valida o nome da fila logo na entrada; `-Symptom` aceita texto natural como no Linux.
+- Linux: menu e assistente de impressão devolvem a escolha por nameref, sem as globais `ONS_MENU_ACTION`, `ONS_SELECTED_TESTS` e `ONS_PRINT_*`.
+- Comentários e ajuda (`Get-Help`) sem números de versão antigos fixos.
 - Validações centralizadas em `src/linux/Domain/Validation.sh`; constantes em `src/linux/Domain/Constants.sh` ([ADR 0001](docs/adr/0001-validacao-de-dominio-e-controller-modular.md)).
 - `SessionController.sh` dividido em funções de parsing, validação e execução.
 - Catálogo valida todos os IDs com uma única chamada `jq`; o menu lê os títulos uma vez por exibição.
 - Baseline USB validado por uma única função (`ons_usb_check_baseline`).
 
+### Documentação
+
+- README reescrito no padrão do workspace, com `README.en-US.md`; novos `NOTICE.md` (licenças lidas dos metadados instalados) e `MAINTAINERS.md`; `CONTRIBUTING.md`, `SECURITY.md` (pt-BR) e `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) atualizados.
+
 ### Testes
 
+- Novos `tests/view-linux.sh` (11 asserções) e `tests/validation-windows.ps1`, este incluído em `tests/run-windows.ps1`.
 - ShellCheck (`tests/lint-linux.sh`, `.shellcheckrc`) sem avisos em severidade `info`; CI do GitHub Actions em `.github/workflows/ci.yml` (Linux: lint + testes; Windows: `tests/run-windows.ps1`).
 - `architecture-linux.sh`: a checagem de injeção HTML usava `! grep` e nunca falhava com `set -e`; agora falha de fato (verificado removendo o escape).
 - Removidas variáveis locais sem uso apontadas pelo ShellCheck; `CDPATH= cd` passou a `CDPATH='' cd`.

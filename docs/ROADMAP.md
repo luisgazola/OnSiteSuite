@@ -24,7 +24,7 @@
 - SMART detalhado padronizado, saúde de bateria por fabricante, estresse/memória prolongados.
 - Procedimentos de reparo com rollback, confirmação e auditoria.
 - Banco local opcional, histórico de relatórios, comparação temporal, API autenticada e integração opcional com ExcelsiorDesk.
-- CI Windows real, Pester, análise estática, assinatura, SBOM e releases reproduzíveis.
+- Pester e PSScriptAnalyzer no Windows, assinatura, SBOM e releases reproduzíveis (CI e ShellCheck entregues — ver abaixo).
 
 **Não classificar pendências como implementadas.**
 
@@ -55,3 +55,10 @@
 - Windows: relatório por PnP Device ID e VID/PID extraído do identificador quando disponível; porta física **não é inferida**.
 - Linux: topologia/VID/PID extraídos do snapshot sysfs.
 - Continuam planejados como incrementos futuros: mecanismo de notificação nativa de eventos, diagnóstico de erros de controlador USB e medições mais profundas somente quando as APIs disponibilizarem dados confiáveis.
+
+## Não lançado (branch `refactor/linux-domain-validation`)
+
+- Validação de entrada centralizada e testada no Linux e no Windows ([ADR 0001](adr/0001-validacao-de-dominio-e-controller-modular.md), [ADR 0002](adr/0002-paridade-de-validacao-no-windows.md)).
+- Controller Linux modular; View devolvendo escolhas sem variáveis globais.
+- CI no GitHub Actions: Linux (ShellCheck + suíte) e Windows (testes mockados em PowerShell 7). Ainda **não** é homologação em hardware real.
+- Correções: quebras de linha nas evidências, contagem de `FALHA` no HTML, teste de injeção HTML que nunca falhava e monitor USB do Windows que quebrava ao concluir.

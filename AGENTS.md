@@ -13,6 +13,7 @@ Complementa o `AGENTS.md` da raiz do workspace.
 bash tests/run-linux.sh              # suíte Linux completa (sem rede, impressão ou hardware real)
 bash tests/unit-validation-linux.sh  # regras de validação
 bash tests/controller-linux.sh       # parsing e combinação de opções
+bash tests/view-linux.sh             # menu e assistente de impressão
 bash tests/lint-linux.sh             # ShellCheck (exige shellcheck instalado)
 ```
 
@@ -22,7 +23,10 @@ pwsh -NoProfile -File ./tests/run-windows.ps1
 
 ## Regras do projeto
 
-- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` com teste em `tests/unit-validation-linux.sh` antes da implementação.
+- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1`, com teste em `tests/unit-validation-linux.sh` / `tests/validation-windows.ps1` antes da implementação.
+- Não há `pwsh` nesta máquina: mudanças no PowerShell são verificadas pela CI (`windows-2022`) no PR.
+- PowerShell: não reutilize o nome de um parâmetro tipado como variável local (nomes não diferenciam maiúsculas).
+- Views devolvem escolhas por nameref (array associativo do chamador), sem variáveis globais.
 - Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.
 - Adapters não imprimem menus; Views não coletam hardware; Services não leem stdin.
 - Nunca imprimir de verdade nem acionar guilhotina em testes: use os mocks de `lp`/`kgx`.
