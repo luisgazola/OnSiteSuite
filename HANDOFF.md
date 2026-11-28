@@ -11,6 +11,5 @@ seção "Não lançado", e `docs/adr/0001-*`).
 ## Próximos passos
 
 1. Integrar o branch `refactor/linux-domain-validation` (local, sem remoto) ao repositório `luisgazola/OnSiteSuite` quando autorizado.
-2. Trocar os literais `2.2.0` dos testes pela leitura de `VERSION`.
-3. Adicionar ShellCheck e CI (GitHub Actions) rodando `tests/run-linux.sh`.
-4. Repetir a refatoração no PowerShell com Pester, num Windows com `pwsh` 7.4.6.
+2. Adicionar ShellCheck e CI (GitHub Actions) rodando `tests/run-linux.sh`.
+3. Repetir a refatoração no PowerShell com Pester, num Windows com `pwsh` 7.4.6.

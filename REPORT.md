@@ -12,8 +12,7 @@
 
 | # | Item |
 | :--- | :--- |
-| 1 | Testes fixam a versão `2.2.0` em literais; uma troca de versão quebra a suíte |
-| 2 | Sem ShellCheck nem PSScriptAnalyzer no ambiente/CI |
-| 3 | Windows: mesmas classes de problema (validações duplicadas, nome de fila com regex diferente do Linux) não revisadas com execução real |
-| 4 | Falta o conjunto de documentação do workspace (README.en-US, NOTICE, MAINTAINERS) |
-| 5 | Validação por JSON Schema só roda com `python3 -m jsonschema` instalado |
+| 1 | Sem ShellCheck nem PSScriptAnalyzer no ambiente/CI |
+| 2 | Testes Windows (`*.ps1`) ainda fixam `2.2.0`. Windows: mesmas classes de problema (validações duplicadas, nome de fila com regex diferente do Linux) não revisadas com execução real |
+| 3 | Falta o conjunto de documentação do workspace (README.en-US, NOTICE, MAINTAINERS) |
+| 4 | Validação por JSON Schema só roda com `python3 -m jsonschema` instalado |

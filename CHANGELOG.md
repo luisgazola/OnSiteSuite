@@ -19,6 +19,7 @@
 
 ### Testes
 
+- Testes Linux leem a versão de `VERSION` em vez do literal `2.2.0`; `cleanup-linux.sh` valida o formato SemVer por regex. Verificado rodando a suíte com `VERSION=9.9.9`.
 - `tests/lib/assert.sh` e novos `unit-validation-linux.sh` (56 asserções), `controller-linux.sh` (21) e `regression-linux.sh` (12), incluídos em `tests/run-linux.sh`.
 
 ## 2.2.0 — USB Diagnostic Lab

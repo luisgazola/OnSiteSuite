@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 TMP="$(mktemp -d)"; trap 'rm -rf -- "$TMP"' EXIT
 mkdir -p "$TMP/bin" "$TMP/sysfs/2-1"
 printf '1234\n' > "$TMP/sysfs/2-1/idVendor"
@@ -33,7 +34,7 @@ for choice in kgx auto; do
  grep -F -- '--foreground' "$args_file" >/dev/null
  [[ "$(find "$dir" -name relatorio.json | wc -l)" -eq 1 ]]
  json="$(find "$dir" -name relatorio.json -print -quit)"
- jq -e '.version=="2.2.0" and .tests[0].id=="usb_monitor"' "$json" >/dev/null
+ jq -e --arg version "$VERSION" '.version==$version and .tests[0].id=="usb_monitor"' "$json" >/dev/null
  [[ -s "$(dirname "$json")/usb-eventos.jsonl" ]]
 done
 if WAYLAND_DISPLAY='wayland-1' "$ROOT/onsite.sh" --usb-monitor --usb-terminal fake --usb-samples 1 >"$TMP/err" 2>&1; then
