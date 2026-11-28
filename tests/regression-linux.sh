@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regressões corrigidas na refatoração (ver CHANGELOG "Não lançado").
 set -Euo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_DIR="$ROOT"
 source "$ROOT/tests/lib/assert.sh"
 source "$ROOT/src/linux/App/Bootstrap.sh"
@@ -25,6 +25,7 @@ assert_false 'network sem \n literal' has_literal_backslash_n "$result"
 assert_true  'network com gateway' grep -q 'Gateway: 10.0.0.1' <<<"$(jq -r .evidence.details <<<"$result")"
 unset -f ip
 
+# shellcheck disable=SC2329 # mock consultado via command -v lp
 lp() { :; }
 fake_submit() { printf 'request id is FAKE\n'; }
 ons_run_print_batch FILA 2 Marca Modelo 0 0 full "$VERSION" "$TMP" "$TMP/print.jsonl" fake_submit

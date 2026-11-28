@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Testes unitários do SessionController: parsing e validação, sem executar diagnósticos.
 set -Euo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 ROOT_DIR="$ROOT"
 source "$ROOT/tests/lib/assert.sh"
 source "$ROOT/src/linux/App/Bootstrap.sh"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Constantes de domínio compartilhadas pelas camadas Linux.
-ONS_PRODUCT_NAME='OnSiteSuite'
+# shellcheck disable=SC2034 # usadas por outros módulos carregados no Bootstrap
 ONS_COMPANY_NAME='Excelsior Soluções em Tecnologia'
 ONS_DEVELOPER_NAME='Luís Gazola'
 ONS_NOT_IDENTIFIED='Não identificado'

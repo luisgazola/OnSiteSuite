@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Verificação regressiva: arquitetura única, sem importadores legados.
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 for old in   Config KnowledgeBase native Start.ps1   src/Core src/Controllers src/Helpers src/Models src/RulesEngine src/Services src/Validators src/Views   src/linux/probes.sh src/linux/equipment.sh src/windows/Equipment.ps1   src/windows/Adapters/LegacyPowerShellAdapter.ps1 docs/legacy-fieldservice; do
   if [[ -e "$ROOT/$old" ]]; then
     printf 'Código obsoleto ainda presente: %s\n' "$old" >&2
     exit 1
   fi
 done
+# shellcheck disable=SC2016 # \$global é literal da regex, não expansão
 if grep -RInE 'Get-Fss[A-Za-z]+|Initialize-OnsLegacy|Import-FssLayer|\$global:FssState'   --include='*.sh' --include='*.ps1' "$ROOT/src"; then
   printf 'Há referências executáveis à implementação legada.\n' >&2
   exit 1

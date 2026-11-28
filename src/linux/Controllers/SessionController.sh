@@ -4,6 +4,11 @@
 #
 # As opções da sessão ficam num array associativo do chamador, acessado por nameref
 # (local -n). Os helpers recebem o NOME do array, sem estado global.
+#
+# ShellCheck não acompanha namerefs para arrays associativos: lê _ons_opts[chave] como
+# índice aritmético (SC2154) e a atribuição como string (SC2178). ONS_TEMP_DIR é lido em
+# ons_cleanup (Bootstrap).
+# shellcheck disable=SC2154,SC2178,SC2034
 
 # Opções booleanas: flag da CLI -> chave em options.
 declare -gA ONS_CLI_FLAGS=(

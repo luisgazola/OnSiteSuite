@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Testes unitários das regras de validação (Domain/Validation.sh), puras e sem I/O.
 set -Euo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/tests/lib/assert.sh"
 source "$ROOT/src/linux/Domain/Validation.sh"
 

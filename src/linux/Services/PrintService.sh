@@ -34,8 +34,10 @@ ons_escpos_clean() {
  fi
 }
 ons_run_print_batch() {
+ # shellcheck disable=SC2034 # version ($8) faz parte da assinatura pública
  local queue="$1" count="$2" brand="$3" model="$4" raw="$5" cut="$6" cut_mode="$7" version="$8" tmp="$9" results="${10}" submit="${11}"
  local i output submitted=0 failures=0 evidence='' status summary
+ # shellcheck disable=SC2034 # lidas por make_result/probes via escopo dinâmico do Bash
  local current CURRENT_TEST='print_batch' CURRENT_TITLE='Sequência avançada de impressão'
  ons_is_valid_print_count "$count" || { printf 'Quantidade fora do intervalo permitido.\n' >&2; return 2; }
  count=$((10#$count))

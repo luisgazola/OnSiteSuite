@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Contrato de relatório v2: opcionalmente validado por Python jsonschema.
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 TMP="$(mktemp -d)"
 trap 'rm -rf -- "$TMP"' EXIT

@@ -5,11 +5,10 @@
 ## Onde parou
 
 Refatoração do lado Linux concluída e testada: validação de domínio em `src/linux/Domain/Validation.sh`,
-constantes em `Constants.sh`, Controller dividido em etapas e quatro bugs corrigidos (ver `CHANGELOG.md`,
+constantes em `Constants.sh`, Controller dividido em etapas, quatro bugs corrigidos, ShellCheck limpo e CI configurada (ver `CHANGELOG.md`,
 seção "Não lançado", e `docs/adr/0001-*`).
 
 ## Próximos passos
 
 1. Integrar o branch `refactor/linux-domain-validation` (local, sem remoto) ao repositório `luisgazola/OnSiteSuite` quando autorizado.
-2. Adicionar ShellCheck e CI (GitHub Actions) rodando `tests/run-linux.sh`.
-3. Repetir a refatoração no PowerShell com Pester, num Windows com `pwsh` 7.4.6.
+2. Repetir a refatoração no PowerShell com Pester, num Windows com `pwsh` 7.4.6.

@@ -62,7 +62,7 @@ ons_linux_storage() {
 }
 
 ons_collect_equipment() {
-  local system serial service brand model chassis cpu memory storage os
+  local serial service brand model chassis cpu memory storage os
   os="$(ons_linux_os)"
   brand="$(ons_dmi sys_vendor)"
   model="$(ons_dmi product_name)"

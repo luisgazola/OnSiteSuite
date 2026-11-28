@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Serviço de monitoramento USB: compara snapshots sem modificar hardware.
 ons_monitor_usb_foreground() {
+ # shellcheck disable=SC2034 # root ($1) faz parte da assinatura pública
  local root="$1" out="$2" version="$3" interval="$4" max_samples="$5" launch_ack="${6:-}" baseline="${7:-}"
- local work prev curr events resultfile equipment folder input pending="" item samples=0 connected=0 disconnected=0
+ local work prev curr events resultfile equipment folder input item samples=0 connected=0 disconnected=0
  local analysis compared
  local current_count status summary details
  [[ -t 0 && -t 1 || "$max_samples" -gt 0 ]] || {
@@ -70,6 +71,7 @@ ons_monitor_usb_foreground() {
  summary="Monitoramento USB concluído: $samples amostras, $connected conexões, $disconnected desconexões e $reconnects reconexões observadas"
  details="Monitoramento por amostragem, intervalo ${interval}s. Dispositivos iniciais: $current_count. Eventos capturados: $((connected+disconnected)). Monitor não prova qualidade elétrica nem detecta eventos entre amostras."
  details+=$'\n'"$(tail -n 30 "$events" 2>/dev/null)"
+ # shellcheck disable=SC2034 # lidas por make_result/probes via escopo dinâmico do Bash
  local CURRENT_TEST='usb_monitor' CURRENT_TITLE='Monitoramento contínuo USB'
  make_result "$status" "$summary" "$details" 'Alterações repetidas podem indicar instabilidade: compare cabo, porta e dispositivo. Eventos muito breves podem não ser observados.' > "$resultfile"
  equipment="$(ons_collect_equipment)"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ONS_LINT_OPTIONAL=1 bash "$ROOT/tests/lint-linux.sh"
 for test in check-catalog unit-validation-linux controller-linux regression-linux equipment-linux architecture-linux smoke-linux contract-linux troubleshooting-linux cleanup-linux; do
   bash "$ROOT/tests/$test.sh"
 done

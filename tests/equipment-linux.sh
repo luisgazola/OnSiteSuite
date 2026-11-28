@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 # Funções de coleta aceitam ausência de dados, sem precisar de root ou hardware real.
 source "$ROOT/src/linux/Adapters/EquipmentAdapter.sh"
 source "$ROOT/src/linux/Views/EquipmentView.sh"

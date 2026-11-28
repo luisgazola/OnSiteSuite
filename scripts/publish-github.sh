@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # OnSiteSuite v2.2.0 — release sobre o repositório renomeado (sem perda do histórico).
 set -Eeuo pipefail
-SRC="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SRC="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO='https://github.com/luisgazola/OnSiteSuite.git'
 VERSION="$(tr -d '\r\n' < "$SRC/VERSION")"
 TAG="v$VERSION"

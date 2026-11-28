@@ -1,0 +1,6 @@
+# Configuração do ShellCheck para o OnSiteSuite.
+# Os módulos são carregados pelo Bootstrap com caminhos dinâmicos ("$ROOT_DIR/src/...").
+external-sources=true
+source-path=SCRIPTDIR
+# SC1091: arquivo de source não seguido (caminho dinâmico, resolvido em tempo de execução).
+disable=SC1091

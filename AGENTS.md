@@ -13,11 +13,11 @@ Complementa o `AGENTS.md` da raiz do workspace.
 bash tests/run-linux.sh              # suíte Linux completa (sem rede, impressão ou hardware real)
 bash tests/unit-validation-linux.sh  # regras de validação
 bash tests/controller-linux.sh       # parsing e combinação de opções
+bash tests/lint-linux.sh             # ShellCheck (exige shellcheck instalado)
 ```
 
 ```powershell
-pwsh -NoProfile -File ./tests/architecture-windows.ps1
-pwsh -NoProfile -File ./tests/adapters-windows.ps1
+pwsh -NoProfile -File ./tests/run-windows.ps1
 ```
 
 ## Regras do projeto

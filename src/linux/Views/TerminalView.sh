@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # View de terminal: ajuda, menu, progresso e perguntas. Não executa diagnósticos.
+# ONS_MENU_ACTION, ONS_SELECTED_TESTS e ONS_PRINT_* são saídas lidas pelo SessionController.
+# shellcheck disable=SC2034
 ons_usage() {
 local version="${1:-}"
 printf 'OnSiteSuite %s — diagnóstico local Linux | Excelsior Soluções\n' "${version:-?}"
@@ -81,7 +83,7 @@ ons_report_saved() {
 
 # View interativa: mantém perguntas fora dos serviços de impressão.
 ons_prompt_print_batch() {
- local queue count mode response raw cut brand model
+ local queue count response raw cut brand model
  command -v lpstat >/dev/null 2>&1 && { printf '\nFilas CUPS disponíveis:\n'; lpstat -a 2>/dev/null || true; }
  read -r -p 'Nome exato da fila CUPS (vazio = cancelar): ' queue || return 1
  ons_is_valid_queue_name "$queue" || { printf 'Fila inválida ou cancelada.\n'; return 1; }
