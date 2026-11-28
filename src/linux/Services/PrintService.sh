@@ -23,6 +23,8 @@ Empresa: $company
 ----------------------------------------
 EOF2
 }
+# Campo livre em uma linha, sem controles e com no máximo 100 bytes.
+ons_print_sanitize_label() { printf '%s' "$1" | tr '\n\r\t' '   ' | LC_ALL=C tr -d '\000-\037\177' | head -c 100; }
 ons_escpos_clean() {
  # Translitera para ASCII seguro, sem controles ESC em campos livres.
  if command -v iconv >/dev/null 2>&1; then
@@ -35,16 +37,17 @@ ons_run_print_batch() {
  local queue="$1" count="$2" brand="$3" model="$4" raw="$5" cut="$6" cut_mode="$7" version="$8" tmp="$9" results="${10}" submit="${11}"
  local i output submitted=0 failures=0 evidence='' status summary
  local current CURRENT_TEST='print_batch' CURRENT_TITLE='Sequência avançada de impressão'
- (( count>=1 && count<=100 )) || { printf 'Quantidade fora do intervalo permitido.\n' >&2; return 2; }
+ ons_is_valid_print_count "$count" || { printf 'Quantidade fora do intervalo permitido.\n' >&2; return 2; }
+ count=$((10#$count))
  local file="$tmp/ons-print.txt" rawfile="$tmp/ons-escpos.bin"
- brand="$(printf '%s' "$brand" | tr '\n\r\t' '   ' | head -c 100)"
- model="$(printf '%s' "$model" | tr '\n\r\t' '   ' | head -c 100)"
+ brand="$(ons_print_sanitize_label "$brand")"
+ model="$(ons_print_sanitize_label "$model")"
  : > "$file"; : > "$rawfile"
  if ! command -v lp >/dev/null 2>&1; then
    make_result 'NAO_SUPORTADO' 'Cliente CUPS lp ausente' '' 'Instale o cliente CUPS e configure a fila.' >> "$results"; return
  fi
  for ((i=1; i<=count; i++)); do
-   current="$(ons_print_receipt "$i" "$count" "$brand" "$model" 'Luís Gazola' 'Excelsior Soluções em Tecnologia')"
+   current="$(ons_print_receipt "$i" "$count" "$brand" "$model" "$ONS_DEVELOPER_NAME" "$ONS_COMPANY_NAME")"
    printf '%s\n\n' "$current" >> "$file"
    if [[ "$raw" == 1 ]]; then
      printf '%s\n' "$current" | ons_escpos_clean >> "$rawfile"
@@ -72,7 +75,7 @@ ons_run_print_batch() {
  fi
  status='INCONCLUSIVO'; ((failures>0)) && status='ATENCAO'
  summary="Fila $queue: $submitted de $count comprovante(s) aceitos pelo spooler; $failures falha(s) de envio. Corte solicitado: $cut."
- evidence+="\nMarca: $brand; Modelo: $model; modo RAW ESC/POS: $raw; modo do corte: $cut_mode. O envio não confirma a impressão ou corte físicos."
+ evidence+=$'\n'"Marca: $brand; Modelo: $model; modo RAW ESC/POS: $raw; modo do corte: $cut_mode. O envio não confirma a impressão ou corte físicos."
  make_result "$status" "$summary" "$evidence" 'Verifique visualmente impressão, alimentação e corte após a execução; compare cabo/porta e configuração da fila se falhar.' >> "$results"
  # O texto enviado é guardado como evidência acessível, sem bytes de controle.
 }

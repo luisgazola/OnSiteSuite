@@ -2,8 +2,12 @@
 # Linux adapters; all probes are read-only. No implicit sudo or network traffic.
 # Adapter Linux: depende do contrato make_result (Domain/Result.sh).
 
-safe_read() { local f="$1"; if [[ -r "$f" ]]; then head -c 12000 -- "$f" 2>/dev/null || true; fi; }
-truncate_evidence() { head -c 12000; }
+ONS_EVIDENCE_MAX_BYTES=12000
+safe_read() { local f="$1"; if [[ -r "$f" ]]; then head -c "$ONS_EVIDENCE_MAX_BYTES" -- "$f" 2>/dev/null || true; fi; }
+truncate_evidence() { head -c "$ONS_EVIDENCE_MAX_BYTES"; }
+ons_ping_status() {
+  if ping -n -c 1 -W 2 "$1" >/dev/null 2>&1; then printf 'respondeu'; else printf 'sem resposta'; fi
+}
 
 probe_system() {
   local os='desconhecido' hostname kernel machine boot='';
@@ -11,7 +15,7 @@ probe_system() {
   hostname="$(hostname 2>/dev/null || printf desconhecido)"
   kernel="$(uname -sr 2>/dev/null || printf desconhecido)"
   machine="$(uname -m 2>/dev/null || printf desconhecido)"
-  [[ -d /sys/firmware/efi ]] && boot='UEFI' || boot='BIOS/indeterminado'
+  if [[ -d /sys/firmware/efi ]]; then boot='UEFI'; else boot='BIOS/indeterminado'; fi
   make_result "OK" "Sistema: $os; kernel: $kernel" "$(printf 'Host: %s\nSistema: %s\nKernel: %s\nArquitetura: %s\nBoot: %s\n' "$hostname" "$os" "$kernel" "$machine" "$boot")" ''
 }
 probe_cpu() {
@@ -27,7 +31,8 @@ probe_cpu() {
   done
   if ((${#temps[@]} > 0)); then temp="$(printf '%s; ' "${temps[@]}")"; fi
   evidence="$(printf 'Modelo: %s\nCPUs lógicas: %s\nLoad average: %s\nSensores: %s\n' "${model:-indisponível}" "$cores" "$load" "$temp")"
-  [[ -n "$model" ]] && make_result "OK" "CPU identificada; temperaturas dependem de sensores" "$evidence" '' || make_result "INCONCLUSIVO" "Modelo de CPU indisponível" "$evidence" ''
+  if [[ -n "$model" ]]; then make_result "OK" "CPU identificada; temperaturas dependem de sensores" "$evidence" ''
+  else make_result "INCONCLUSIVO" "Modelo de CPU indisponível" "$evidence" ''; fi
 }
 probe_memory() {
   if [[ ! -r /proc/meminfo ]]; then make_result "NAO_SUPORTADO" "Dados de RAM indisponíveis" '' ''; return; fi
@@ -45,7 +50,10 @@ probe_storage() {
   local disks volumes
   disks="$(lsblk -o NAME,TYPE,SIZE,MODEL,TRAN,MOUNTPOINT -P 2>&1 | truncate_evidence || true)"
   volumes="$(df -hP 2>&1 | head -35 || true)"
-  [[ -n "$disks" ]] && make_result "OK" "Dispositivos de armazenamento identificados (sem afirmar saúde)" "Discos:\n$disks\n\nVolumes:\n$volumes" 'Para saúde física, executar teste SMART separadamente.' || make_result "INCONCLUSIVO" "Nenhum dispositivo listado" "$volumes" ''
+  if [[ -n "$disks" ]]; then
+    make_result "OK" "Dispositivos de armazenamento identificados (sem afirmar saúde)" \
+      "$(printf 'Discos:\n%s\n\nVolumes:\n%s' "$disks" "$volumes")" 'Para saúde física, executar teste SMART separadamente.'
+  else make_result "INCONCLUSIVO" "Nenhum dispositivo listado" "$volumes" ''; fi
 }
 probe_smart() {
   if ! command -v smartctl >/dev/null 2>&1; then make_result "NAO_SUPORTADO" "smartmontools não instalado" '' 'Instale smartmontools; talvez seja necessário executar como administrador para ler SMART.'; return; fi
@@ -88,18 +96,20 @@ probe_network() {
   else
     info="$(hostname -I 2>/dev/null || true)"; gateway="$(awk '$2=="00000000" {print $3}' /proc/net/route 2>/dev/null | head -1)"
   fi
-  details="Interfaces: $info\nGateway: ${gateway:-não identificado}\nDNS local: $(head -10 /etc/resolv.conf 2>/dev/null || true)"
+  details="$(printf 'Interfaces: %s\nGateway: %s\nDNS local: %s' "$info" "${gateway:-não identificado}" "$(head -10 /etc/resolv.conf 2>/dev/null || true)")"
   if [[ "$ONLINE" == 1 ]]; then
     local gw_status='não executado' ip_status='não executado' dns_status='não executado'
     if command -v ping >/dev/null 2>&1; then
-      [[ -n "$gateway" ]] && { ping -n -c 1 -W 2 "$gateway" >/dev/null 2>&1 && gw_status='respondeu' || gw_status='sem resposta'; }
-      ping -n -c 1 -W 2 '1.1.1.1' >/dev/null 2>&1 && ip_status='respondeu' || ip_status='sem resposta'
+      if [[ -n "$gateway" ]]; then gw_status="$(ons_ping_status "$gateway")"; fi
+      ip_status="$(ons_ping_status '1.1.1.1')"
     fi
-    if command -v getent >/dev/null 2>&1; then getent hosts 'example.com' >/dev/null 2>&1 && dns_status='resolveu' || dns_status='sem resposta'; fi
-    details+="\nOnline (autorizado): gateway=$gw_status; IP público=$ip_status; DNS=$dns_status"
+    if command -v getent >/dev/null 2>&1; then
+      if getent hosts 'example.com' >/dev/null 2>&1; then dns_status='resolveu'; else dns_status='sem resposta'; fi
+    fi
+    details+=$'\n'"Online (autorizado): gateway=$gw_status; IP público=$ip_status; DNS=$dns_status"
     if [[ "$ip_status" != 'respondeu' || "$dns_status" != 'resolveu' ]]; then status='ATENCAO'; summary='Conectividade externa não confirmada (ICMP pode estar bloqueado)'; fi
   else details+=$'\nNenhuma sondagem externa realizada (modo offline).'; fi
-  [[ -z "$info" ]] && { status='INCONCLUSIVO'; summary='Informações de rede local indisponíveis'; }
+  if [[ -z "$info" ]]; then status='INCONCLUSIVO'; summary='Informações de rede local indisponíveis'; fi
   make_result "$status" "$summary" "$details" 'Falhas de ICMP isoladas não comprovam interrupção do acesso à internet.'
 }
 probe_usb() {
@@ -117,7 +127,9 @@ probe_printer() {
   if ! command -v lpstat >/dev/null 2>&1; then make_result "NAO_SUPORTADO" "Ferramentas CUPS (lpstat) não instaladas" '' 'Instale o cliente CUPS para consultar filas de impressão.'; return; fi
   local status
   status="$(lpstat -p -d 2>&1 | head -40 || true)"
-  [[ "$status" == *"printer "* || "$status" == *"impressora "* ]] && make_result "OK" "Fila(s) de impressão encontradas; nenhuma página foi enviada" "$status" 'Disponibilidade de fila não garante comunicação física nem funcionamento da guilhotina.' || make_result "INCONCLUSIVO" "Nenhuma fila de impressão confirmada" "$status" ''
+  if [[ "$status" =~ (^|[[:space:]])(printer|impressora)[[:space:]] ]]; then
+    make_result "OK" "Fila(s) de impressão encontradas; nenhuma página foi enviada" "$status" 'Disponibilidade de fila não garante comunicação física nem funcionamento da guilhotina.'
+  else make_result "INCONCLUSIVO" "Nenhuma fila de impressão confirmada" "$status" ''; fi
 }
 probe_drivers() {
   local out='' total=0 dev
@@ -137,8 +149,8 @@ probe_display() {
   local out='' active=0 connector state
   for connector in /sys/class/drm/card*-*/status; do
     [[ -r "$connector" ]] || continue
-    state="$(safe_read "$connector")"; out+="$(dirname "$connector" | xargs basename): $state"$'\n'
-    [[ "$state" == 'connected' ]] && active=$((active+1))
+    state="$(safe_read "$connector")"; out+="$(basename -- "$(dirname -- "$connector")"): $state"$'\n'
+    if [[ "$state" == 'connected' ]]; then active=$((active+1)); fi
   done
   if ((active)); then make_result "OK" "$active conexão(ões) de vídeo detectada(s); imagem não inspecionada" "$out" 'Use teste visual para verificar brilho, manchas, linhas e pixels.'
   else make_result "INCONCLUSIVO" "Monitores não identificados via DRM" "$out" ''; fi
@@ -153,10 +165,10 @@ probe_logs() {
 }
 probe_security() {
   local evidence='' status='INCONCLUSIVO'
-  [[ -d /sys/firmware/efi ]] && evidence+='Firmware em modo UEFI; ' || evidence+='UEFI não detectado; '
+  if [[ -d /sys/firmware/efi ]]; then evidence+='Firmware em modo UEFI; '; else evidence+='UEFI não detectado; '; fi
   if command -v mokutil >/dev/null 2>&1; then evidence+="Secure Boot: $(mokutil --sb-state 2>&1 | head -1); "; fi
   if command -v firewall-cmd >/dev/null 2>&1; then evidence+="firewalld: $(firewall-cmd --state 2>&1 | head -1); "; fi
   if command -v ufw >/dev/null 2>&1; then evidence+="ufw: $(ufw status 2>&1 | head -1); "; fi
-  [[ -r /proc/sys/kernel/randomize_va_space ]] && evidence+="ASLR: $(safe_read /proc/sys/kernel/randomize_va_space); "
+  if [[ -r /proc/sys/kernel/randomize_va_space ]]; then evidence+="ASLR: $(safe_read /proc/sys/kernel/randomize_va_space); "; fi
   make_result "$status" "Indicadores parciais coletados; auditoria de segurança não realizada" "$evidence" 'A configuração de segurança exige avaliação contextual e verificações adicionais.'
 }

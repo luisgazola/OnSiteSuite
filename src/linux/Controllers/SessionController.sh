@@ -1,113 +1,206 @@
 #!/usr/bin/env bash
-# Controller: interpreta parâmetros, solicita serviços e decide o fluxo de tela.
+# Controller: interpreta parâmetros, valida a combinação de opções e decide o fluxo.
+# Não acessa hardware, não gera laudos e não desenha telas (delegados a Services/Views).
+#
+# As opções da sessão ficam num array associativo do chamador, acessado por nameref
+# (local -n). Os helpers recebem o NOME do array, sem estado global.
+
+# Opções booleanas: flag da CLI -> chave em options.
+declare -gA ONS_CLI_FLAGS=(
+  [--list-tests]=list [--all]=all [--interactive]=interactive [--info]=info_only
+  [--show-info]=show_info [--online]=online [--yes-print]=confirm_print [--quiet]=quiet
+  [--usb-monitor]=usb_monitor [--foreground]=usb_foreground [--escpos-raw]=print_raw
+  [--cut-after-each]=print_cut [--yes-cut]=confirm_cut
+)
+# Opções com valor: flag da CLI -> chave em options.
+declare -gA ONS_CLI_VALUES=(
+  [--tests]=tests [--client]=client [--ticket]=ticket [--technician]=technician
+  [--serial]=serial [--symptom]=symptom [--output]=output [--print-test]=print_queue
+  [--print-count]=print_count [--print-brand]=print_brand [--print-model]=print_model
+  [--cut-mode]=cut_mode [--usb-interval]=usb_interval [--usb-samples]=usb_samples
+  [--usb-terminal]=usb_terminal [--usb-baseline]=usb_baseline [--usb-launch-ack]=usb_launch_ack
+)
+
+ons_fail_usage() { printf '%s\n' "$1" >&2; return 2; }
+
+ons_default_options() {
+  local -n _ons_opts="$1"
+  local root="$2" key
+  for key in "${ONS_CLI_FLAGS[@]}"; do _ons_opts[$key]=0; done
+  for key in "${ONS_CLI_VALUES[@]}"; do _ons_opts[$key]=''; done
+  _ons_opts[help]=0
+  _ons_opts[output]="$root/Reports"
+  _ons_opts[print_count]=1
+  _ons_opts[print_count_given]=0
+  _ons_opts[print_brand]="$ONS_NOT_IDENTIFIED"
+  _ons_opts[print_model]="$ONS_NOT_IDENTIFIED"
+  _ons_opts[cut_mode]='full'
+  _ons_opts[usb_interval]=1
+  _ons_opts[usb_samples]=0
+  _ons_opts[usb_terminal]='auto'
+}
+
+# Retorna 0 (ok), 2 (uso inválido). --help marca options[help]=1.
+ons_parse_args() {
+  local -n _ons_opts="$1"; shift
+  local flag
+  while (($#)); do
+    flag="$1"
+    if [[ -n "${ONS_CLI_FLAGS[$flag]:-}" ]]; then
+      _ons_opts[${ONS_CLI_FLAGS[$flag]}]=1; shift
+    elif [[ -n "${ONS_CLI_VALUES[$flag]:-}" ]]; then
+      (($# >= 2)) || ons_fail_usage "Faltou valor para $flag" || return
+      _ons_opts[${ONS_CLI_VALUES[$flag]}]="$2"
+      [[ "$flag" == --print-count ]] && _ons_opts[print_count_given]=1
+      shift 2
+    elif [[ "$flag" == --help || "$flag" == -h ]]; then
+      _ons_opts[help]=1; return 0
+    else
+      printf 'Opção desconhecida: %s\n' "$flag" >&2
+      return 2
+    fi
+  done
+}
+
+ons_validate_usb_options() {
+  local -n _ons_opts="$1"
+  local baseline="${_ons_opts[usb_baseline]}"
+  ons_is_valid_usb_samples "${_ons_opts[usb_samples]}" || ons_fail_usage 'Amostras USB inválidas (0..100000).' || return
+  ons_is_valid_usb_interval "${_ons_opts[usb_interval]}" || ons_fail_usage 'Intervalo USB inválido (0.2..60 segundos).' || return
+  [[ -n "$baseline" ]] || return 0
+  if [[ ! -f "$baseline" || ! -r "$baseline" ]]; then
+    ons_fail_usage "Baseline USB não encontrado ou ilegível: $baseline"; return
+  fi
+  baseline="$(realpath -- "$baseline")"
+  _ons_opts[usb_baseline]="$baseline"
+  ons_usb_check_baseline "$baseline" || return 2
+  ((_ons_opts[usb_monitor])) || ons_fail_usage 'Use --usb-baseline apenas com --usb-monitor.'
+}
+
+ons_validate_print_options() {
+  local -n _ons_opts="$1"
+  local queue="${_ons_opts[print_queue]}"
+  ons_is_valid_print_count "${_ons_opts[print_count]}" || ons_fail_usage 'Quantidade inválida: informe de 1 a 100 impressões.' || return
+  ons_is_valid_cut_mode "${_ons_opts[cut_mode]}" || ons_fail_usage 'Corte inválido: full ou partial.' || return
+  if [[ -z "$queue" ]] && ((_ons_opts[print_count_given] || _ons_opts[print_raw] || _ons_opts[print_cut] || _ons_opts[confirm_cut])); then
+    ons_fail_usage 'Para a sequência de impressão, informe --print-test FILA.'; return
+  fi
+  if ((_ons_opts[print_cut])) && ((_ons_opts[print_raw] == 0 || _ons_opts[confirm_cut] == 0)); then
+    ons_fail_usage 'Guilhotina exige --escpos-raw --cut-after-each --yes-cut (compatibilidade confirmada).'; return
+  fi
+  [[ -n "$queue" ]] || return 0
+  ons_is_valid_queue_name "$queue" || ons_fail_usage 'Nome de fila CUPS inválido.' || return
+  ((_ons_opts[confirm_print])) || ons_fail_usage 'Recusado: --print-test exige --yes-print (confirma saída física de papel).'
+}
+
+ons_run_usb_mode() {
+  local -n _ons_opts="$1"
+  local root="$2" version="$3"
+  if ((_ons_opts[usb_foreground])); then
+    ons_monitor_usb_foreground "$root" "${_ons_opts[output]}" "$version" "${_ons_opts[usb_interval]}" \
+      "${_ons_opts[usb_samples]}" "${_ons_opts[usb_launch_ack]}" "${_ons_opts[usb_baseline]}"
+  else
+    ons_launch_usb_terminal "$root" "${_ons_opts[output]}" "${_ons_opts[usb_interval]}" \
+      "${_ons_opts[usb_samples]}" "${_ons_opts[usb_terminal]}" "${_ons_opts[usb_baseline]}"
+  fi
+}
+
+# Define options[tests] e options[interactive] conforme flags e presença de terminal.
+ons_resolve_test_selection() {
+  local -n _ons_opts="$1"
+  local catalog="$2"
+  ((_ons_opts[all])) && _ons_opts[tests]="$(ons_catalog_passive "$catalog")"
+  if [[ -n "${_ons_opts[print_queue]}" && -z "${_ons_opts[tests]}" ]] && ((_ons_opts[all] == 0)); then
+    _ons_opts[tests]=printer
+  fi
+  if [[ -z "${_ons_opts[tests]}" ]] && ((_ons_opts[interactive] == 0)) && [[ -t 0 && -t 1 ]]; then
+    _ons_opts[interactive]=1
+  fi
+  [[ -n "${_ons_opts[tests]}" ]] || _ons_opts[tests]="$ONS_DEFAULT_TESTS"
+  # Evita perder testes/relatórios por saída interativa e mantém o painel da v2.0.1.
+  if ((_ons_opts[interactive])) && { [[ ! -t 0 ]] || [[ ! -t 1 ]]; }; then
+    ons_fail_usage 'A seleção interativa requer terminal. Use --tests ou --all.'
+  fi
+}
+
+# Menu interativo. Retorna 0 para executar, 10 quando o técnico sai.
+ons_run_interactive_menu() {
+  local -n _ons_opts="$1"
+  local root="$2" version="$3" catalog="$4"
+  while :; do
+    ons_select_tests "${_ons_opts[tests]}" "$version" "$catalog" || return 10
+    case "${ONS_MENU_ACTION:-tests}" in
+      usb)
+        if ! ons_launch_usb_terminal "$root" "${_ons_opts[output]}" "${_ons_opts[usb_interval]}" \
+             "${_ons_opts[usb_samples]}" "${_ons_opts[usb_terminal]}" "${_ons_opts[usb_baseline]}"; then
+          printf 'Não foi possível abrir uma segunda janela. Verifique o erro acima ou use --foreground.\n' >&2
+        fi ;;
+      print)
+        ons_prompt_print_batch || continue
+        _ons_opts[print_queue]="$ONS_PRINT_QUEUE"; _ons_opts[print_count]="$ONS_PRINT_COUNT"
+        _ons_opts[print_brand]="$ONS_PRINT_BRAND"; _ons_opts[print_model]="$ONS_PRINT_MODEL"
+        _ons_opts[print_raw]="$ONS_PRINT_RAW"; _ons_opts[print_cut]="$ONS_PRINT_CUT"
+        _ons_opts[confirm_print]=1; _ons_opts[confirm_cut]="$ONS_PRINT_CUT"; _ons_opts[tests]='printer'
+        return 0 ;;
+      *) _ons_opts[tests]="$ONS_SELECTED_TESTS"; return 0 ;;
+    esac
+  done
+}
+
+# Executa diagnósticos, impressão opcional e grava laudos. Imprime a pasta do laudo.
+ons_execute_session() {
+  local -n _ons_opts="$1"
+  local root="$2" version="$3" catalog="$4" equipment_json="$5"
+  local tmp results_file folder
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/onsitesuite.XXXXXXXX")"
+  ONS_TEMP_DIR="$tmp"
+  trap 'ons_cleanup' EXIT
+  results_file="$tmp/results.jsonl"
+  ons_run_tests "$catalog" "${_ons_opts[tests]}" "$results_file" "$tmp" "${_ons_opts[online]}" \
+    "${_ons_opts[symptom]}" "$root" "${_ons_opts[quiet]}" ons_progress ons_prompt_checklist
+  if [[ -n "${_ons_opts[print_queue]}" ]]; then
+    ons_run_print_batch "${_ons_opts[print_queue]}" "$((10#${_ons_opts[print_count]}))" \
+      "${_ons_opts[print_brand]}" "${_ons_opts[print_model]}" "${_ons_opts[print_raw]}" \
+      "${_ons_opts[print_cut]}" "${_ons_opts[cut_mode]}" "$version" "$tmp" "$results_file" ons_submit_print_job
+  fi
+  folder="$(ons_write_reports "${_ons_opts[output]}" "$version" "$equipment_json" "${_ons_opts[client]}" \
+    "${_ons_opts[ticket]}" "${_ons_opts[technician]}" "${_ons_opts[serial]}" "${_ons_opts[online]}" "$results_file")"
+  if [[ -n "${_ons_opts[print_queue]}" && -f "$tmp/ons-print.txt" ]]; then
+    cp -- "$tmp/ons-print.txt" "$folder/comprovante-impressao.txt"
+    chmod 600 "$folder/comprovante-impressao.txt" || true
+  fi
+  if ((_ons_opts[quiet])); then printf '%s\n' "$folder"; else ons_report_saved "$folder/relatorio.json" "$folder"; fi
+}
+
 ons_main() {
- local ROOT_DIR="$1"; shift
- local VERSION catalog DEFAULT ONLINE=0 LIST=0 INFO_ONLY=0 SHOW_INFO=0 INTERACTIVE=0 ALL=0
- local PRINT_QUEUE='' CONFIRM_PRINT=0 PRINT_COUNT=1 PRINT_BRAND='Não identificado' PRINT_MODEL='Não identificado' PRINT_RAW=0 PRINT_CUT=0 CONFIRM_CUT=0 CUT_MODE='full' PRINT_COUNT_GIVEN=0
- local USB_MONITOR=0 USB_FOREGROUND=0 USB_INTERVAL=1 USB_SAMPLES=0 USB_TERMINAL='auto' USB_LAUNCH_ACK='' USB_BASELINE='' TESTS='' CLIENT='' TICKET='' TECHNICIAN='' SERIAL='' SYMPTOM=''
- local OUT="$ROOT_DIR/Reports" QUIET=0 EQUIPMENT_JSON TMP results_file folder
- VERSION="$(tr -d '\r\n' < "$ROOT_DIR/VERSION")"
- catalog="$ROOT_DIR/config/tests.json"
- DEFAULT='system,cpu,memory,storage,battery,network,usb,printer,drivers,security'
- while (($#)); do
-  case "$1" in
-   --list-tests) LIST=1; shift ;; --all) ALL=1; shift ;; --interactive) INTERACTIVE=1; shift ;;
-   --info) INFO_ONLY=1; shift ;; --show-info) SHOW_INFO=1; shift ;;
-   --online) ONLINE=1; shift ;; --yes-print) CONFIRM_PRINT=1; shift ;; --quiet) QUIET=1; shift ;;
-   --usb-monitor) USB_MONITOR=1; shift ;; --foreground) USB_FOREGROUND=1; shift ;;
-   --escpos-raw) PRINT_RAW=1; shift ;; --cut-after-each) PRINT_CUT=1; shift ;; --yes-cut) CONFIRM_CUT=1; shift ;;
-   --usb-launch-ack|--tests|--client|--ticket|--technician|--serial|--symptom|--output|--print-test|--print-count|--print-brand|--print-model|--cut-mode|--usb-interval|--usb-samples|--usb-terminal|--usb-baseline)
-      (($#>=2)) || { printf 'Faltou valor para %s\n' "$1" >&2; return 2; }
-      case "$1" in
-       --tests) TESTS="$2" ;; --client) CLIENT="$2" ;; --ticket) TICKET="$2" ;;
-       --technician) TECHNICIAN="$2" ;; --serial) SERIAL="$2" ;; --symptom) SYMPTOM="$2" ;;
-       --usb-launch-ack) USB_LAUNCH_ACK="$2" ;;
-       --output) OUT="$2" ;; --print-test) PRINT_QUEUE="$2" ;;
-       --print-count) PRINT_COUNT="$2"; PRINT_COUNT_GIVEN=1 ;; --print-brand) PRINT_BRAND="$2" ;;
-       --print-model) PRINT_MODEL="$2" ;; --cut-mode) CUT_MODE="$2" ;;
-       --usb-interval) USB_INTERVAL="$2" ;; --usb-samples) USB_SAMPLES="$2" ;; --usb-terminal) USB_TERMINAL="$2" ;; --usb-baseline) USB_BASELINE="$2" ;;
-      esac; shift 2 ;;
-   --help|-h) ons_usage; return 0 ;;
-   *) printf 'Opção desconhecida: %s\n' "$1" >&2; ons_usage >&2; return 2 ;;
-  esac
- done
- case "$USB_TERMINAL" in auto|kgx|gnome-terminal|konsole|xfce4-terminal|xterm) ;; *) printf 'Terminal invalido: %s\n' "$USB_TERMINAL" >&2; return 2 ;; esac
- command -v jq >/dev/null 2>&1 || { printf 'Erro: jq é obrigatório (apt / dnf / pacman install jq).\n' >&2; return 3; }
- if ((LIST)); then ons_catalog_list "$catalog"; return 0; fi
- if ! [[ "$USB_SAMPLES" =~ ^[0-9]+$ ]] || (( 10#$USB_SAMPLES > 100000 )); then printf 'Amostras USB inválidas (0..100000).\n' >&2; return 2; fi
- if ! [[ "$USB_INTERVAL" =~ ^[0-9]+([.][0-9]+)?$ ]] || ! awk -v x="$USB_INTERVAL" 'BEGIN{exit !(x>=0.2 && x<=60)}'; then
-   printf 'Intervalo USB inválido (0.2..60 segundos).\n' >&2; return 2
- fi
- if [[ -n "$USB_BASELINE" ]] && { [[ ! -r "$USB_BASELINE" ]] || [[ ! -f "$USB_BASELINE" ]]; }; then printf 'Baseline USB não encontrado ou ilegível: %s\n' "$USB_BASELINE" >&2; return 2; fi
- if [[ -n "$USB_BASELINE" ]]; then
-   USB_BASELINE="$(realpath -- "$USB_BASELINE")"
-   ons_usb_check_baseline "$USB_BASELINE" || return 2
- fi
- if [[ -n "$USB_BASELINE" ]] && (( USB_MONITOR == 0 )); then printf 'Use --usb-baseline apenas com --usb-monitor.\n' >&2; return 2; fi
- if ((USB_MONITOR)); then
-   if ((USB_FOREGROUND)); then ons_monitor_usb_foreground "$ROOT_DIR" "$OUT" "$VERSION" "$USB_INTERVAL" "$USB_SAMPLES" "$USB_LAUNCH_ACK" "$USB_BASELINE"
-   else ons_launch_usb_terminal "$ROOT_DIR" "$OUT" "$USB_INTERVAL" "$USB_SAMPLES" "$USB_TERMINAL" "$USB_BASELINE"; fi
-   return $?
- fi
- if ! [[ "$PRINT_COUNT" =~ ^[0-9]+$ ]] || ((10#$PRINT_COUNT < 1 || 10#$PRINT_COUNT > 100)); then printf 'Quantidade inválida: informe de 1 a 100 impressões.\n' >&2; return 2; fi
- if [[ "$CUT_MODE" != full && "$CUT_MODE" != partial ]]; then printf 'Corte inválido: full ou partial.\n' >&2; return 2; fi
- if [[ -z "$PRINT_QUEUE" ]] && ((PRINT_COUNT_GIVEN || PRINT_RAW || PRINT_CUT || CONFIRM_CUT)); then
-   printf 'Para a sequência de impressão, informe --print-test FILA.\n' >&2; return 2
- fi
- if ((PRINT_CUT)) && ((PRINT_RAW == 0 || CONFIRM_CUT == 0)); then
-   printf 'Guilhotina exige --escpos-raw --cut-after-each --yes-cut (compatibilidade confirmada).\n' >&2; return 2
- fi
- if [[ -n "$PRINT_QUEUE" ]] && [[ ! "$PRINT_QUEUE" =~ ^[a-zA-Z0-9._-]+$ ]]; then
-   printf 'Nome de fila CUPS inválido.\n' >&2; return 2
- fi
- if [[ -n "$PRINT_QUEUE" && "$CONFIRM_PRINT" != 1 ]]; then
-  printf 'Recusado: --print-test exige --yes-print (confirma saída física de papel).\n' >&2; return 2
- fi
- ((ALL)) && TESTS="$(ons_catalog_passive "$catalog")"
- if [[ -n "$PRINT_QUEUE" && -z "$TESTS" ]] && (( ALL == 0 )); then TESTS=printer; fi
- if [[ -z "$TESTS" && "$INTERACTIVE" == 0 && -t 0 && -t 1 ]]; then INTERACTIVE=1; fi
- [[ -n "$TESTS" ]] || TESTS="$DEFAULT"
- # Evita perder testes/relatórios por saída interativa e mantém o painel da v2.0.1.
- if ((INTERACTIVE)) && { [[ ! -t 0 ]] || [[ ! -t 1 ]]; }; then
-   printf 'A seleção interativa requer terminal. Use --tests ou --all.\n' >&2; return 2
- fi
- if ((INFO_ONLY || INTERACTIVE || SHOW_INFO)); then
-   EQUIPMENT_JSON="$(ons_collect_equipment)"
-   if ((INFO_ONLY || QUIET == 0)); then ons_show_equipment "$EQUIPMENT_JSON" "$VERSION"; fi
-   ((INFO_ONLY)) && return 0
- fi
- if ((INTERACTIVE)); then
-   while :; do
-     if ! ons_select_tests "$TESTS" "$VERSION" "$catalog"; then return 0; fi
-     case "${ONS_MENU_ACTION:-tests}" in
-       usb) if ! ons_launch_usb_terminal "$ROOT_DIR" "$OUT" "$USB_INTERVAL" "$USB_SAMPLES" "$USB_TERMINAL" "$USB_BASELINE"; then
-               printf 'Não foi possível abrir uma segunda janela. Verifique o erro acima ou use --foreground.\n' >&2
-             fi
-             continue ;;
-       print)
-         if ! ons_prompt_print_batch; then continue; fi
-         PRINT_QUEUE="$ONS_PRINT_QUEUE"; PRINT_COUNT="$ONS_PRINT_COUNT"; PRINT_BRAND="$ONS_PRINT_BRAND";
-         PRINT_MODEL="$ONS_PRINT_MODEL"; PRINT_RAW="$ONS_PRINT_RAW"; PRINT_CUT="$ONS_PRINT_CUT";
-         CONFIRM_PRINT=1; CONFIRM_CUT="$ONS_PRINT_CUT"; TESTS='printer'; break ;;
-       *) TESTS="$ONS_SELECTED_TESTS"; break ;;
-     esac
-   done
- fi
- ons_catalog_validate "$catalog" "$TESTS" || return 2
- [[ -n "${EQUIPMENT_JSON:-}" ]] || EQUIPMENT_JSON="$(ons_collect_equipment)"
- TMP="$(mktemp -d "${TMPDIR:-/tmp}/onsitesuite.XXXXXXXX")"
- ONS_TEMP_DIR="$TMP"
- trap 'ons_cleanup' EXIT
- results_file="$TMP/results.jsonl"
- ons_run_tests "$catalog" "$TESTS" "$results_file" "$TMP" "$ONLINE" "$SYMPTOM" "$ROOT_DIR" "$QUIET" ons_progress ons_prompt_checklist
- if [[ -n "$PRINT_QUEUE" ]]; then
-   PRINT_COUNT="$((10#$PRINT_COUNT))"
-   ons_run_print_batch "$PRINT_QUEUE" "$PRINT_COUNT" "$PRINT_BRAND" "$PRINT_MODEL" "$PRINT_RAW" "$PRINT_CUT" "$CUT_MODE" "$VERSION" "$TMP" "$results_file" ons_submit_print_job
- fi
- folder="$(ons_write_reports "$OUT" "$VERSION" "$EQUIPMENT_JSON" "$CLIENT" "$TICKET" "$TECHNICIAN" "$SERIAL" "$ONLINE" "$results_file")"
- if [[ -n "$PRINT_QUEUE" && -f "$TMP/ons-print.txt" ]]; then
-   cp -- "$TMP/ons-print.txt" "$folder/comprovante-impressao.txt"
-   chmod 600 "$folder/comprovante-impressao.txt" || true
- fi
- if ((QUIET)); then printf '%s\n' "$folder"; else ons_report_saved "$folder/relatorio.json" "$folder"; fi
+  local root="$1"; shift
+  local -A options=()
+  local version catalog equipment_json='' status
+  version="$(ons_read_version "$root")"
+  catalog="$root/config/tests.json"
+  ons_default_options options "$root"
+
+  ons_parse_args options "$@" || { status=$?; ons_usage "$version" >&2; return "$status"; }
+  if ((options[help])); then ons_usage "$version"; return 0; fi
+  ons_is_valid_terminal "${options[usb_terminal]}" || ons_fail_usage "Terminal invalido: ${options[usb_terminal]}" || return
+  command -v jq >/dev/null 2>&1 || { printf 'Erro: jq é obrigatório (apt / dnf / pacman install jq).\n' >&2; return 3; }
+  if ((options[list])); then ons_catalog_list "$catalog"; return 0; fi
+
+  ons_validate_usb_options options || return
+  if ((options[usb_monitor])); then ons_run_usb_mode options "$root" "$version"; return; fi
+
+  ons_validate_print_options options || return
+  ons_resolve_test_selection options "$catalog" || return
+
+  if ((options[info_only] || options[interactive] || options[show_info])); then
+    equipment_json="$(ons_collect_equipment)"
+    if ((options[info_only] || options[quiet] == 0)); then ons_show_equipment "$equipment_json" "$version"; fi
+    ((options[info_only])) && return 0
+  fi
+  if ((options[interactive])); then
+    ons_run_interactive_menu options "$root" "$version" "$catalog" || return 0
+  fi
+  ons_catalog_validate "$catalog" "${options[tests]}" || return 2
+  [[ -n "$equipment_json" ]] || equipment_json="$(ons_collect_equipment)"
+  ons_execute_session options "$root" "$version" "$catalog" "$equipment_json"
 }

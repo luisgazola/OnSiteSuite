@@ -24,10 +24,10 @@ config/troubleshooting-flows.json  Regras orientativas de troubleshooting
 
 ## Dependências e responsabilidades
 
-- **Controllers:** parâmetros, sessão e escolha de testes. Não consultam hardware diretamente.
+- **Controllers:** parâmetros, sessão e escolha de testes. Não consultam hardware diretamente. No Linux, opções declaradas em `ONS_CLI_FLAGS`/`ONS_CLI_VALUES` e etapas separadas (`ons_parse_args`, `ons_validate_*`, `ons_execute_session`) — ver [ADR 0001](adr/0001-validacao-de-dominio-e-controller-modular.md).
 - **Views:** terminal, menu, painel do equipamento e feedback; não geram relatórios.
 - **Services:** validação do catálogo, diagnósticos e relatórios; recebem resultados dos Adapters.
-- **Domain:** validação, estados e modelo de resultados (`OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO`, `NAO_SUPORTADO`).
+- **Domain:** validação, estados e modelo de resultados (`OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO`, `NAO_SUPORTADO`). No Linux: `Constants.sh` (nomes, testes padrão, `ons_utc_now`), `Validation.sh` (regras `ons_is_valid_*` por regex, sem I/O) e `Result.sh` (contrato do resultado).
 - **Adapters:** isolamento de CIM/PowerShell no Windows e `/proc`, `/sys` e ferramentas de sistema no Linux.
 - **App:** composição. No Windows usa scriptblocks para injeção; no Linux usa composição funcional por `source`.
 

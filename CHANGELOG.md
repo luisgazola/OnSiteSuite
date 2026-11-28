@@ -1,5 +1,26 @@
 # Changelog
 
+## Não lançado — refatoração Linux
+
+### Corrigido
+
+- Evidências de `storage`, `network`, `print_batch` e `usb_monitor` gravavam a sequência literal `\n` em vez de quebra de linha nos relatórios JSON/TXT/HTML.
+- O cabeçalho do relatório HTML e o resumo do terminal omitiam a contagem de `FALHA`.
+- `--help` exibia a versão fixa no código; agora lê `VERSION`.
+- `--symptom` aceita texto natural (`"Notebook Lento"`, `Lentidão`, `WiFi`) por normalização com regex.
+- Padrões `cond && A || B` (executavam `B` quando `A` falhava) substituídos por `if/else` nos adapters.
+
+### Alterado
+
+- Validações centralizadas em `src/linux/Domain/Validation.sh`; constantes em `src/linux/Domain/Constants.sh` ([ADR 0001](docs/adr/0001-validacao-de-dominio-e-controller-modular.md)).
+- `SessionController.sh` dividido em funções de parsing, validação e execução.
+- Catálogo valida todos os IDs com uma única chamada `jq`; o menu lê os títulos uma vez por exibição.
+- Baseline USB validado por uma única função (`ons_usb_check_baseline`).
+
+### Testes
+
+- `tests/lib/assert.sh` e novos `unit-validation-linux.sh` (56 asserções), `controller-linux.sh` (21) e `regression-linux.sh` (12), incluídos em `tests/run-linux.sh`.
+
 ## 2.2.0 — USB Diagnostic Lab
 
 - Implementado resumo por dispositivo de cada monitoramento USB, com conexões, desconexões, reconexões e estados inicial/final.

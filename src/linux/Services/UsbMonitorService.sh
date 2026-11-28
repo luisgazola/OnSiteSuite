@@ -54,22 +54,22 @@ ons_monitor_usb_foreground() {
  done
  trap - INT TERM
  ons_usb_event "$events" 'FIM' "Amostras: $samples; conectados: $connected; desconectados: $disconnected"
- ons_usb_analyze "$events" "$work/initial" "$prev" "$interval" "$samples" "$version" "$analysis" || { printf 'Falha ao analisar monitor USB.
-' >&2; rm -rf -- "$work"; return 3; }
+ ons_usb_analyze "$events" "$work/initial" "$prev" "$interval" "$samples" "$version" "$analysis" || {
+   printf 'Falha ao analisar monitor USB.\n' >&2; rm -rf -- "$work"; return 3;
+ }
  if [[ -n "$baseline" ]]; then
    ons_usb_compare "$analysis" "$baseline" "$compared" || { rm -rf -- "$work"; return 2; }
  fi
  local reconnects affected
  reconnects="$(jq -r '.metrics.reconnections' "$analysis")"
  affected="$(jq -r '.metrics.affectedDevices' "$analysis")"
- printf 'Resumo: %s dispositivo(s) alterados; %s reconexão(ões) observada(s).
-' "$affected" "$reconnects"
+ printf 'Resumo: %s dispositivo(s) alterados; %s reconexão(ões) observada(s).\n' "$affected" "$reconnects"
 
  status='INCONCLUSIVO'
  if ((connected + disconnected > 0)); then status='ATENCAO'; fi
  summary="Monitoramento USB concluído: $samples amostras, $connected conexões, $disconnected desconexões e $reconnects reconexões observadas"
- details="Monitoramento por amostragem, intervalo ${interval}s. Dispositivos iniciais: $current_count. Eventos capturados: $((connected+disconnected)). Monitor não prova qualidade elétrica nem detecta eventos entre amostras.\n"
- details+="$(tail -n 30 "$events" 2>/dev/null)"
+ details="Monitoramento por amostragem, intervalo ${interval}s. Dispositivos iniciais: $current_count. Eventos capturados: $((connected+disconnected)). Monitor não prova qualidade elétrica nem detecta eventos entre amostras."
+ details+=$'\n'"$(tail -n 30 "$events" 2>/dev/null)"
  local CURRENT_TEST='usb_monitor' CURRENT_TITLE='Monitoramento contínuo USB'
  make_result "$status" "$summary" "$details" 'Alterações repetidas podem indicar instabilidade: compare cabo, porta e dispositivo. Eventos muito breves podem não ser observados.' > "$resultfile"
  equipment="$(ons_collect_equipment)"

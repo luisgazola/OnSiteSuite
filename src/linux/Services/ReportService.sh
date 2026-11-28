@@ -13,7 +13,7 @@ ons_write_reports() {
   json="$folder/relatorio.json"
 
   jq -n \
-   --arg version "$VERSION" --arg timestamp "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+   --arg version "$VERSION" --arg timestamp "$(ons_utc_now)" \
    --arg client "$CLIENT" --arg ticket "$TICKET" --arg technician "$TECHNICIAN" --arg serial "$SERIAL" \
    --arg hostname "$(hostname 2>/dev/null || true)" --arg os 'linux' --argjson online "$ONLINE" \
    --argjson equipment "$EQUIPMENT_JSON" --slurpfile tests "$results_file" '
@@ -41,9 +41,9 @@ small{color:#cbd5e1}.tag{display:inline-block;padding:3px 9px;border-radius:99px
 pre{white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;background:#0f172a;border:1px solid #475569;padding:12px;border-radius:8px}footer{margin:22px 0;color:#94a3b8}a{color:#93c5fd}@media print{body{background:white;color:black}h1,h2{color:black}section,.hero,pre{background:white;color:black;border-color:#999}}
 </style></head><body>
 HTML
-  jq -r '"<header class=\"hero\"><h1>OnSiteSuite v\(.version|@html)</h1><p>Excelsior Soluções em Tecnologia · Laudo técnico · \(.createdAt|@html)</p><p>Host: \(.host|@html)<br>Marca: \(.equipamento.marca|@html)<br>Modelo: \(.equipamento.modelo|@html)<br>Número de série: \(.equipamento.numeroSerie|@html)<br>Service Tag: \(.equipamento.serviceTag|@html)<br>Tipo: \(.equipamento.tipo|@html)<br>Processador: \(.equipamento.processador|@html)<br>Memória: \(.equipamento.memoria|@html)<br>Armazenamento: \(.equipamento.armazenamento|@html)<br>Cliente: \(.atendimento.cliente|@html)<br>Chamado: \(.atendimento.chamado|@html)<br>Técnico: \(.atendimento.tecnico|@html)<br>Serial informado: \(.atendimento.serial|@html)</p><p>Testes: \(.summary.total) · OK: \(.summary.ok) · Atenção: \(.summary.atencao) · Inconclusivos: \(.summary.inconclusivo) · Não suportados: \(.summary.naoSuportado)</p></header>"' "$json" >> "$folder/relatorio.html"
+  jq -r --arg company "$ONS_COMPANY_NAME" '"<header class=\"hero\"><h1>OnSiteSuite v\(.version|@html)</h1><p>\($company|@html) · Laudo técnico · \(.createdAt|@html)</p><p>Host: \(.host|@html)<br>Marca: \(.equipamento.marca|@html)<br>Modelo: \(.equipamento.modelo|@html)<br>Número de série: \(.equipamento.numeroSerie|@html)<br>Service Tag: \(.equipamento.serviceTag|@html)<br>Tipo: \(.equipamento.tipo|@html)<br>Processador: \(.equipamento.processador|@html)<br>Memória: \(.equipamento.memoria|@html)<br>Armazenamento: \(.equipamento.armazenamento|@html)<br>Cliente: \(.atendimento.cliente|@html)<br>Chamado: \(.atendimento.chamado|@html)<br>Técnico: \(.atendimento.tecnico|@html)<br>Serial informado: \(.atendimento.serial|@html)</p><p>Testes: \(.summary.total) · OK: \(.summary.ok) · Atenção: \(.summary.atencao) · Falhas: \(.summary.falha) · Inconclusivos: \(.summary.inconclusivo) · Não suportados: \(.summary.naoSuportado)</p></header>"' "$json" >> "$folder/relatorio.html"
   jq -r '.tests[] | "<section><h2>\(.title|@html)</h2><span class=\"tag \(.status)\">\(.status)</span><p>\(.summary|@html)</p><pre>\(.evidence.details|@html)</pre><p><b>Orientação:</b> \((.recommendations|join("; "))|@html)</p></section>"' "$json" >> "$folder/relatorio.html"
-  printf '<footer>Resultados auxiliares: confirmar em campo antes de concluir reparos. Relatório local gerado pelo OnSiteSuite %s · Excelsior Soluções em Tecnologia.</footer></body></html>\n' "$VERSION" >> "$folder/relatorio.html"
+  printf '<footer>Resultados auxiliares: confirmar em campo antes de concluir reparos. Relatório local gerado pelo OnSiteSuite %s · %s.</footer></body></html>\n' "$VERSION" "$ONS_COMPANY_NAME" >> "$folder/relatorio.html"
   chmod 600 -- "$json" "$folder/relatorio.txt" "$folder/relatorio.html" || true
   printf '%s\n' "$folder"
 }

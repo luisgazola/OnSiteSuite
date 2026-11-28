@@ -1,0 +1,29 @@
+# AGENTS.md — OnSiteSuite
+
+Complementa o `AGENTS.md` da raiz do workspace.
+
+## Stack
+
+- Linux: Bash 5.2+ e `jq` 1.7+ (`src/linux`). Windows: PowerShell 7.4.6 (`src/windows`).
+- Arquitetura MVC + Service Layer: `Controllers`, `Views`, `Services`, `Domain`, `Adapters`, `App/Bootstrap` (ver `docs/ARCHITECTURE.md`).
+
+## Comandos
+
+```bash
+bash tests/run-linux.sh              # suíte Linux completa (sem rede, impressão ou hardware real)
+bash tests/unit-validation-linux.sh  # regras de validação
+bash tests/controller-linux.sh       # parsing e combinação de opções
+```
+
+```powershell
+pwsh -NoProfile -File ./tests/architecture-windows.ps1
+pwsh -NoProfile -File ./tests/adapters-windows.ps1
+```
+
+## Regras do projeto
+
+- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` com teste em `tests/unit-validation-linux.sh` antes da implementação.
+- Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.
+- Adapters não imprimem menus; Views não coletam hardware; Services não leem stdin.
+- Nunca imprimir de verdade nem acionar guilhotina em testes: use os mocks de `lp`/`kgx`.
+- Não executar `scripts/publish-github.sh` sem pedido explícito (faz push e tag).

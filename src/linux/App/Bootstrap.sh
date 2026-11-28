@@ -3,6 +3,8 @@
 ons_cleanup() {
  if [[ -n "${ONS_TEMP_DIR:-}" && -d "$ONS_TEMP_DIR" ]]; then rm -rf -- "$ONS_TEMP_DIR"; fi
 }
+source "$ROOT_DIR/src/linux/Domain/Constants.sh"
+source "$ROOT_DIR/src/linux/Domain/Validation.sh"
 source "$ROOT_DIR/src/linux/Domain/Result.sh"
 source "$ROOT_DIR/src/linux/Services/CatalogService.sh"
 source "$ROOT_DIR/src/linux/Adapters/EquipmentAdapter.sh"
