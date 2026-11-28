@@ -25,10 +25,10 @@ function Invoke-OnsWindowsPrintBatch {
  param([string]$Queue,[int]$Count,[string]$Brand,[string]$Model,[bool]$Raw,[bool]$Cut,[bool]$YesCut,
        [bool]$YesPrint,[string]$CutMode,[string]$RootPath,[scriptblock]$Submit)
  if (-not $YesPrint) { throw 'A impressão física requer -YesPrint.' }
- if ($Count -lt 1 -or $Count -gt 100) { throw 'Quantidade deve estar entre 1 e 100.' }
- if ($Queue -notmatch '^[a-zA-Z0-9._ -]+$') { throw 'Nome da fila de impressão inválido.' }
+ if (-not (Test-OnsPrintCount $Count)) { throw 'Quantidade deve estar entre 1 e 100.' }
+ if (-not (Test-OnsPrintQueueName $Queue)) { throw 'Nome da fila de impressão inválido.' }
  if ($Cut -and (-not $Raw -or -not $YesCut)) { throw 'Guilhotina exige -EscPosRaw -CutAfterEach -YesCut.' }
- if ($CutMode -notin @('full','partial')) { throw 'CutMode deve ser full ou partial.' }
+ if (-not (Test-OnsCutMode $CutMode)) { throw 'CutMode deve ser full ou partial.' }
  $receipts=New-Object 'System.Collections.Generic.List[string]'
  for ($i=1; $i -le $Count; $i++) { $receipts.Add((New-OnsReceipt $i $Count $Brand $Model)) }
  $text=$receipts -join "`r`n`r`n"

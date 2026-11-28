@@ -70,14 +70,19 @@ function Write-OnsWindowsUsbAnalysis {
  $data=Get-OnsWindowsUsbAnalysis -EventsPath $EventsPath -Initial $Initial -Final $Final -Interval $Interval -Samples $Samples -Version $Version
  $data|ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $Destination -Encoding UTF8
 }
+# Única regra de aceitação de baseline (Controller, monitor e comparação). Equivale a ons_usb_check_baseline.
+function Read-OnsUsbBaseline([string]$Path) {
+ $data=Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+ $valid=($data.product -eq 'OnSiteSuite' -and $data.schemaVersion -eq '1.0' -and
+   $null -ne $data.PSObject.Properties['metrics'] -and $null -ne $data.PSObject.Properties['devices'])
+ if (-not $valid) { throw 'Baseline USB inválido: use um usb-resumo.json (schemaVersion 1.0).' }
+ return $data
+}
 function Write-OnsWindowsUsbComparison {
  [CmdletBinding()]
  param([string]$Current,[string]$Baseline,[string]$Destination)
  $c=Get-Content -LiteralPath $Current -Raw -Encoding UTF8 | ConvertFrom-Json
- $p=Get-Content -LiteralPath $Baseline -Raw -Encoding UTF8 | ConvertFrom-Json
- if ($p.product -ne 'OnSiteSuite' -or $p.schemaVersion -ne '1.0' -or $null -eq $p.metrics -or $null -eq $p.devices) {
-   throw 'Baseline USB inválido: use usb-resumo.json de uma sessão v2.2.0.'
- }
+ $p=Read-OnsUsbBaseline -Path $Baseline
  $result=[ordered]@{
    schemaVersion='1.0';product='OnSiteSuite';comparisonType='USB_SESSION_DELTA';
    reference=[ordered]@{version=$p.version;startedAt=$p.startedAt;samples=$p.samples;intervalSeconds=$p.intervalSeconds};

@@ -1,13 +1,8 @@
 # Monitor de USB, capturas e laudos. Janela secundaria: WindowsTerminalAdapter.ps1.
 function Invoke-OnsWindowsUsbMonitor {
  param([string]$RootPath,[string]$Output,[double]$Interval,[int]$Samples,[scriptblock]$Snapshot,[scriptblock]$Report,[scriptblock]$Equipment,[string]$Baseline='')
- if ($Interval -lt 0.2 -or $Interval -gt 60 -or $Samples -lt 0 -or $Samples -gt 100000) { throw 'Intervalo ou quantidade de amostras inválida.' }
- if ($Baseline) {
-   $reference=Get-Content -LiteralPath $Baseline -Raw -Encoding UTF8|ConvertFrom-Json
-   if ($reference.product -ne 'OnSiteSuite' -or $reference.schemaVersion -ne '1.0' -or $null -eq $reference.metrics -or $null -eq $reference.devices) {
-     throw 'Baseline USB inválido: use usb-resumo.json da v2.2.0.'
-   }
- }
+ if (-not (Test-OnsUsbInterval $Interval) -or -not (Test-OnsUsbSamples $Samples)) { throw 'Intervalo ou quantidade de amostras inválida.' }
+ if ($Baseline) { $null=Read-OnsUsbBaseline -Path $Baseline }
  $version=(Get-Content -LiteralPath (Join-Path $RootPath 'VERSION') -Raw).Trim()
  $logdir=Join-Path ([IO.Path]::GetTempPath()) ('OnSiteSuite-USB-'+[Guid]::NewGuid().ToString('N'))
  $null=New-Item -ItemType Directory -Path $logdir -Force

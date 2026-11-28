@@ -7,11 +7,12 @@ function Start-OnsWindows {
        [string]$PrintQueue,[int]$PrintCount,[string]$PrintBrand,[string]$PrintModel,
        [bool]$EscPosRaw,[bool]$CutAfterEach,[bool]$YesPrint,[bool]$YesCut,[string]$CutMode,
        [hashtable]$Dependencies)
- if ($UsbInterval -lt 0.2 -or $UsbInterval -gt 60 -or $UsbSamples -lt 0 -or $UsbSamples -gt 100000) { throw 'Intervalo / amostras USB fora do intervalo permitido.' }
- if ($PrintCount -lt 1 -or $PrintCount -gt 100) { throw 'PrintCount deve estar entre 1 e 100.' }
+ if (-not (Test-OnsUsbInterval $UsbInterval) -or -not (Test-OnsUsbSamples $UsbSamples)) { throw 'Intervalo / amostras USB fora do intervalo permitido.' }
+ if (-not (Test-OnsPrintCount $PrintCount)) { throw 'PrintCount deve estar entre 1 e 100.' }
  if ($CutAfterEach -and (-not $EscPosRaw -or -not $YesCut)) { throw 'Corte requer -EscPosRaw -CutAfterEach -YesCut.' }
  if ($CutAfterEach -and (-not $PrintQueue) -and (-not $UsbMonitor)) {throw 'Informe -PrintQueue para testar a guilhotina.'}
  if ($EscPosRaw -and -not $PrintQueue -and -not $UsbMonitor) {throw 'Informe -PrintQueue para ESC/POS.'}
+ if ($PrintQueue -and -not (Test-OnsPrintQueueName $PrintQueue)) { throw 'Nome da fila de impressão inválido.' }
  if ($PrintQueue -and -not $YesPrint) { throw 'Impressão física exige -YesPrint.' }
  if ($UsbBaseline -and -not (Test-Path -LiteralPath $UsbBaseline -PathType Leaf)) {throw 'Arquivo de referência USB não encontrado.'}
  if ($UsbBaseline -and -not $UsbMonitor) {throw 'Use -UsbBaseline apenas com -UsbMonitor.'}
