@@ -71,7 +71,10 @@ function Get-OnsEquipmentInfo {
       $items += "$diskModel ($size)"
     }
     if ($items.Count -gt 0) { $storage = Convert-OnsDeviceValue ($items -join '; ') }
-  } catch { }
+  } catch {
+    # Armazenamento é opcional no painel: mantém o valor padrão, mas deixa o motivo visível com -Verbose.
+    Write-Verbose "Armazenamento não coletado: $($_.Exception.Message)"
+  }
   return [pscustomobject][ordered]@{
     sistemaOperacional=$os
     numeroSerie=$serial

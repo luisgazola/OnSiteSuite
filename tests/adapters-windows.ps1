@@ -36,7 +36,6 @@ if (-not $b.Presente -or $b.CargaPercent -ne 80) {throw 'BatteryAdapter divergiu
 $issues = @(Get-OnsDriverIssues)
 if ($issues.Count -ne 1 -or $issues[0].ConfigManagerErrorCode -ne 10) {throw 'DriverAdapter divergiu.'}
 
-$diagOptions = [pscustomobject]@{Online=$false;NonInteractive=$true;Symptom='';RootPath=$root}
 foreach ($id in @('system','cpu','memory','storage','battery','drivers')) {
   $result = Invoke-OnsWindowsProbe -Id $id -Title $id -Online:$false -NonInteractive:$true -Symptom '' -RootPath $root -ChecklistPrompt { param($items) }
   if ($result.id -ne $id -or $result.status -notin @('OK','ATENCAO','INCONCLUSIVO','NAO_SUPORTADO','FALHA')) {

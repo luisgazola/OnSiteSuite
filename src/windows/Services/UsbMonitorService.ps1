@@ -14,8 +14,9 @@ function Invoke-OnsWindowsUsbMonitor {
  Write-Host "OnSiteSuite v$version - EXCELSIOR SOLUÇÕES | MONITOR USB" -ForegroundColor Cyan
  Write-Host "Dispositivos iniciais: $($prev.Count) | Intervalo $Interval s"
  Write-Host 'Digite \q para terminar. Para registrar, mantenha esta janela aberta.' -ForegroundColor Yellow
- $append={param($event,$name)
-   $record=[ordered]@{time=(Get-Date).ToUniversalTime().ToString('o');event=$event;device=$name}
+ # $eventType, não $event: $Event é variável automática do PowerShell.
+ $append={param($eventType,$name)
+   $record=[ordered]@{time=(Get-Date).ToUniversalTime().ToString('o');event=$eventType;device=$name}
    ($record|ConvertTo-Json -Compress)| Add-Content -LiteralPath $log -Encoding UTF8
  }
  & $append 'INICIO' "Dispositivos iniciais: $($prev.Count)"
