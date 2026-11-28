@@ -217,9 +217,9 @@ Input rules (print queue, count, USB interval and samples, test list, symptom) l
 | Type | Scope | Where it runs |
 | :--- | :--- | :--- |
 | Unit (Linux) | Domain validation, Controller and View | Local and CI |
-| Unit (Windows) | Domain validation | CI (`windows-2022`) |
+| Unit (Windows) | Domain validation | CI (`windows-2022`) and locally with `pwsh` on Linux |
 | Integration with test doubles | CLI, reports, JSON contract, USB monitor with simulated sysfs, printing with simulated `lp`, simulated `kgx` terminal | Local and CI (Linux) |
-| Windows services with test doubles | Simulated CIM, spooler, USB and terminals | CI (`windows-2022`) |
+| Windows services with test doubles | Simulated CIM, spooler, USB and terminals | CI (`windows-2022`) and locally with `pwsh` on Linux |
 | Static analysis | ShellCheck on all Linux scripts | Local and CI |
 | Real hardware validation | Printers, cutter, physical USB, real Windows | **Not performed** |
 

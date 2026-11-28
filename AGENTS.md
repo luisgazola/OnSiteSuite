@@ -24,7 +24,7 @@ pwsh -NoProfile -File ./tests/run-windows.ps1
 ## Regras do projeto
 
 - Novas regras de entrada entram em `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1`, com teste em `tests/unit-validation-linux.sh` / `tests/validation-windows.ps1` antes da implementação.
-- Não há `pwsh` nesta máquina: mudanças no PowerShell são verificadas pela CI (`windows-2022`) no PR.
+- PowerShell 7 (`pwsh-bin` 7.6.6) está instalado nesta máquina: rode `pwsh -NoProfile -File tests/run-windows.ps1` antes do push. Os testes usam dublês; a CI (`windows-2022`) continua sendo a verificação no Windows real do runner.
 - PowerShell: não reutilize o nome de um parâmetro tipado como variável local (nomes não diferenciam maiúsculas).
 - Views devolvem escolhas por nameref (array associativo do chamador), sem variáveis globais.
 - Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.

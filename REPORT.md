@@ -7,7 +7,7 @@
 - PR [#4](https://github.com/luisgazola/OnSiteSuite/pull/4) (`refactor/linux-domain-validation` → `main`) aberto em `luisgazola/OnSiteSuite`, aguardando revisão.
 - Linux: suíte completa verde localmente (`bash tests/run-linux.sh`) e na CI (Ubuntu 24.04), incluindo validação do contrato contra o JSON Schema 2020-12 na CI.
 - Lint: ShellCheck 0.11.0 limpo (severidade `info`) em todos os scripts Linux.
-- Windows: testes mockados verdes na CI (`windows-2022`, PowerShell 7.6) no commit `a87d834`, incluindo `tests/validation-windows.ps1` (35 asserções). Não há `pwsh` nesta máquina: a CI é a única verificação do PowerShell.
+- Windows: testes mockados verdes na CI (`windows-2022`, PowerShell 7.6) no commit `a87d834`, incluindo `tests/validation-windows.ps1` (35 asserções). Os mesmos testes também passam localmente no Linux com PowerShell 7.6.6 (`pwsh-bin`).
 - Documentação no padrão do workspace: README pt-BR/en-US, NOTICE, MAINTAINERS, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, AGENTS, REPORT, HANDOFF e ADRs 0001–0002.
 
 ## Testes registrados
@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | `tests/run-linux.sh` (16 arquivos) | Local (Gentoo, Bash 5.3, jq 1.8.2) e CI | Verde |
 | `tests/lint-linux.sh` | Local (ShellCheck 0.11.0) e CI (ShellCheck do apt) | Verde |
-| `tests/run-windows.ps1` (6 arquivos) | Somente CI | Verde em `a87d834` |
+| `tests/run-windows.ps1` (6 arquivos) | CI (`windows-2022`) e local (Gentoo, PowerShell 7.6.6) | Verde |
 | Hardware real (impressoras, guilhotina, USB, Windows) | — | Não realizado |
 
 ## Pendências e riscos

@@ -23,4 +23,4 @@ A normalização de sintoma era mais pobre que a do Linux (não tratava acentos,
 - Diferença intencional entre plataformas: nomes de fila Windows aceitam espaço ("Minha Impressora");
   no CUPS, não.
 - O Controller Windows passou a validar o nome da fila logo na entrada (antes só o `PrintService` validava).
-- Sem `pwsh` no ambiente de desenvolvimento, a verificação é feita pela CI (`windows-2022`).
+- A verificação é feita pela CI (`windows-2022`) e, desde a instalação do `pwsh` no ambiente de desenvolvimento, também localmente no Linux com os mesmos testes mockados.

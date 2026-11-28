@@ -13,7 +13,7 @@ O OnSiteSuite é um projeto pessoal de Luís Fernando Gazola, aberto sob a licen
 
 | Plataforma | Necessário | Opcional |
 | :--- | :--- | :--- |
-| Linux | Bash 5.2+, `jq` 1.7+, `script` (util-linux) para os testes de terminal | ShellCheck (lint), `python3 -m jsonschema` (contrato JSON) |
+| Linux | Bash 5.2+, `jq` 1.7+, `script` (util-linux) para os testes de terminal | ShellCheck (lint), `python3 -m jsonschema` (contrato JSON), PowerShell 7 para rodar `tests/run-windows.ps1` no Linux |
 | Windows | PowerShell 7.4.6+ | — |
 
 ## Organização do código

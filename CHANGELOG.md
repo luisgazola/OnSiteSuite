@@ -27,6 +27,7 @@
 
 ### Testes
 
+- `tests/terminal-windows.ps1` registra um dublê de `pwsh.exe` fora do Windows, permitindo rodar `tests/run-windows.ps1` com `pwsh` no Linux; no Windows o executável real continua exigido.
 - Novos `tests/view-linux.sh` (11 asserções) e `tests/validation-windows.ps1`, este incluído em `tests/run-windows.ps1`.
 - ShellCheck (`tests/lint-linux.sh`, `.shellcheckrc`) sem avisos em severidade `info`; CI do GitHub Actions em `.github/workflows/ci.yml` (Linux: lint + testes; Windows: `tests/run-windows.ps1`).
 - `architecture-linux.sh`: a checagem de injeção HTML usava `! grep` e nunca falhava com `set -e`; agora falha de fato (verificado removendo o escape).

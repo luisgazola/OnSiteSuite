@@ -217,9 +217,9 @@ As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, 
 | Tipo | Escopo | Onde roda |
 | :--- | :--- | :--- |
 | Unitário (Linux) | Validação de domínio, Controller e View | Local e CI |
-| Unitário (Windows) | Validação de domínio | CI (`windows-2022`) |
+| Unitário (Windows) | Validação de domínio | CI (`windows-2022`) e local com `pwsh` no Linux |
 | Integração com dublês | CLI, relatórios, contrato JSON, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
-| Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) |
+| Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) e local com `pwsh` no Linux |
 | Análise estática | ShellCheck em todos os scripts Linux | Local e CI |
 | Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** |
 
