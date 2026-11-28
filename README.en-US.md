@@ -220,7 +220,7 @@ Input rules (print queue, count, USB interval and samples, test list, symptom) l
 | Unit (Windows) | Domain validation | CI (`windows-2022`) and locally with `pwsh` on Linux |
 | Integration with test doubles | CLI, reports, JSON contract, USB monitor with simulated sysfs, printing with simulated `lp`, simulated `kgx` terminal | Local and CI (Linux) |
 | Windows services with test doubles | Simulated CIM, spooler, USB and terminals | CI (`windows-2022`) and locally with `pwsh` on Linux |
-| Static analysis | ShellCheck on all Linux scripts | Local and CI |
+| Static analysis | ShellCheck on Linux scripts; PSScriptAnalyzer on PowerShell | Local and CI |
 | Real hardware validation | Printers, cutter, physical USB, real Windows | **Not performed** |
 
 ```bash
@@ -229,7 +229,8 @@ bash tests/lint-linux.sh       # ShellCheck
 ```
 
 ```powershell
-pwsh -NoProfile -File .\tests\run-windows.ps1
+pwsh -NoProfile -File .\tests\run-windows.ps1   # Windows suite (includes lint when PSScriptAnalyzer is installed)
+pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on pull requests and on pushes to `main`. No automated test prints for real, triggers the cutter or accesses the network. Validation records per version: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md) (in Portuguese).

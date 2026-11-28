@@ -4,6 +4,7 @@
 
 ### Corrigido
 
+- Windows (apontado pelo PSScriptAnalyzer): o registro de eventos USB usava `$event`, variável automática do PowerShell, como parâmetro; a coleta de armazenamento tinha `catch` vazio, agora com `Write-Verbose`.
 - Windows: `Invoke-OnsWindowsUsbMonitor` falhava ao concluir o monitor USB (`$report` sobrescrevia o parâmetro `[scriptblock]$Report`, pois nomes de variável não diferenciam maiúsculas no PowerShell). Encontrado pela primeira execução da CI.
 - Evidências de `storage`, `network`, `print_batch` e `usb_monitor` gravavam a sequência literal `\n` em vez de quebra de linha nos relatórios JSON/TXT/HTML.
 - O cabeçalho do relatório HTML e o resumo do terminal omitiam a contagem de `FALHA`.
@@ -27,6 +28,7 @@
 
 ### Testes
 
+- PSScriptAnalyzer 1.25.0 (`tests/lint-windows.ps1`, `PSScriptAnalyzerSettings.psd1`) sem achados de Error/Warning nos 28 scripts PowerShell; passo obrigatório no job Windows da CI e opcional em `tests/run-windows.ps1`.
 - `tests/terminal-windows.ps1` registra um dublê de `pwsh.exe` fora do Windows, permitindo rodar `tests/run-windows.ps1` com `pwsh` no Linux; no Windows o executável real continua exigido.
 - Novos `tests/view-linux.sh` (11 asserções) e `tests/validation-windows.ps1`, este incluído em `tests/run-windows.ps1`.
 - ShellCheck (`tests/lint-linux.sh`, `.shellcheckrc`) sem avisos em severidade `info`; CI do GitHub Actions em `.github/workflows/ci.yml` (Linux: lint + testes; Windows: `tests/run-windows.ps1`).

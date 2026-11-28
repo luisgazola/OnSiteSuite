@@ -220,7 +220,7 @@ As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, 
 | Unitário (Windows) | Validação de domínio | CI (`windows-2022`) e local com `pwsh` no Linux |
 | Integração com dublês | CLI, relatórios, contrato JSON, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
 | Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) e local com `pwsh` no Linux |
-| Análise estática | ShellCheck em todos os scripts Linux | Local e CI |
+| Análise estática | ShellCheck nos scripts Linux; PSScriptAnalyzer no PowerShell | Local e CI |
 | Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** |
 
 ```bash
@@ -229,7 +229,8 @@ bash tests/lint-linux.sh       # ShellCheck
 ```
 
 ```powershell
-pwsh -NoProfile -File .\tests\run-windows.ps1
+pwsh -NoProfile -File .\tests\run-windows.ps1   # suíte Windows (inclui lint se o PSScriptAnalyzer estiver instalado)
+pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
 ```
 
 A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Registros de validação por versão: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md).

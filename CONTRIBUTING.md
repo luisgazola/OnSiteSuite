@@ -14,7 +14,7 @@ O OnSiteSuite é um projeto pessoal de Luís Fernando Gazola, aberto sob a licen
 | Plataforma | Necessário | Opcional |
 | :--- | :--- | :--- |
 | Linux | Bash 5.2+, `jq` 1.7+, `script` (util-linux) para os testes de terminal | ShellCheck (lint), `python3 -m jsonschema` (contrato JSON), PowerShell 7 para rodar `tests/run-windows.ps1` no Linux |
-| Windows | PowerShell 7.4.6+ | — |
+| Windows | PowerShell 7.4.6+ | PSScriptAnalyzer 1.25.0 (lint) |
 
 ## Organização do código
 
@@ -41,8 +41,11 @@ bash tests/lint-linux.sh    # ShellCheck, obrigatório na CI
 ```
 
 ```powershell
-pwsh -NoProfile -File ./tests/run-windows.ps1
+pwsh -NoProfile -File ./tests/run-windows.ps1   # inclui o lint quando o PSScriptAnalyzer está instalado
+pwsh -NoProfile -File ./tests/lint-windows.ps1  # PSScriptAnalyzer, obrigatório na CI
 ```
+
+Exclusões do PSScriptAnalyzer ficam em `PSScriptAnalyzerSettings.psd1`, cada uma com o motivo.
 
 A CI (`.github/workflows/ci.yml`) roda as duas suítes em todo pull request. Testes de impressoras, USB, SMART e bateria em hardware real exigem autorização do proprietário do equipamento; nunca automatize ações físicas na CI.
 
