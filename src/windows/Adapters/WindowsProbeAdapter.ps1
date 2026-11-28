@@ -96,7 +96,7 @@ function Invoke-OnsWindowsProbe {
     return (New-OnsWindowsResult $Id $Title 'INCONCLUSIVO' 'Indicadores parciais de segurança consultados; não é auditoria' ([pscustomobject]@{Firewall=$fw;Defender=$defender}))
    }
    'troubleshooting' {
-    if (-not $Symptom) {return (New-OnsWindowsResult $Id $Title 'INCONCLUSIVO' 'Sintoma não informado (-Symptom)' '' @('Informe notebook_lento, sem_internet ou bateria.'))}
+    if (-not $Symptom) {return (New-OnsWindowsResult $Id $Title 'INCONCLUSIVO' 'Sintoma não informado (-Symptom)' '' @("Informe um destes: " + ((Get-Content -Raw -Encoding UTF8 (Join-Path $RootPath 'config/troubleshooting-flows.json') | ConvertFrom-Json).PSObject.Properties.Name -join ', ') + '.'))}
     $key=ConvertTo-OnsSymptomKey $Symptom
     $flows=Get-Content -Raw -Encoding UTF8 (Join-Path $RootPath 'config/troubleshooting-flows.json') | ConvertFrom-Json
     $prop=$flows.PSObject.Properties[$key]

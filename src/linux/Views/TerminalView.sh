@@ -17,7 +17,8 @@ Uso: ./onsite.sh [opções]
   --ticket CODIGO              OS/chamado opcional
   --technician NOME            Técnico opcional
   --serial SERIAL              Serial opcional (não coletado automaticamente)
-  --symptom CODIGO             Guia: notebook_lento, sem_internet ou bateria
+  --symptom TEXTO              Guia por sintoma (ex.: "notebook lento", "sem internet", impressora;
+                               lista completa em config/troubleshooting-flows.json)
   --output DIRETORIO           Destino dos relatórios
   --print-test NOME_DA_FILA    Envia página de teste CUPS, somente com --yes-print
   --print-count N              1, 3, 5 ou número de 1 a 100 (padrão: 1)

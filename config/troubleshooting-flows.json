@@ -1,5 +1,9 @@
 {
   "notebook_lento": ["RAM", "CPU", "Disco/SMART", "Espaço livre", "Inicialização", "Drivers", "Conclusão"],
   "sem_internet": ["Adaptador ativo", "IP", "Gateway", "DNS", "Ping externo", "Driver de rede", "Conclusão"],
-  "bateria": ["Carga", "Carregador", "Capacidade", "Autonomia", "Energia", "Conclusão"]
+  "bateria": ["Carga", "Carregador", "Capacidade", "Autonomia", "Energia", "Conclusão"],
+  "sem_impressao": ["Fila e status da impressora no sistema (teste printer)", "Cabo, porta USB ou conexão de rede da impressora", "Driver e tipo de fila (com driver ou RAW)", "Papel, tampa, fita ou cabeça e mensagens no painel", "Página de teste do próprio equipamento", "Comprovante de teste autorizado (--print-test --yes-print)", "Conclusão"],
+  "sem_audio": ["Dispositivo de saída selecionado e volume", "Mudo físico, por teclado ou no aplicativo", "Cabo, conector (P2, USB, HDMI) ou pareamento Bluetooth", "Dispositivo e driver listados (teste audio)", "Teste com outro fone ou caixa de som", "Conclusão"],
+  "tela_com_problema": ["Conexão de vídeo detectada (teste display)", "Cabo, conector e alimentação do monitor", "Resolução e frequência configuradas", "Teste com outro monitor ou cabo", "Driver de vídeo e erros recentes (teste logs)", "Inspeção visual de manchas, linhas e pixels", "Conclusão"],
+  "disco_cheio": ["Espaço livre por volume (teste storage)", "Pastas temporárias, downloads e lixeira", "Logs e caches que crescem sem limite", "Saúde do disco (teste smart)", "Backup antes de remover dados", "Conclusão"]
 }

@@ -48,7 +48,11 @@ Describe 'ConvertTo-OnsSymptomKey' {
   It '"<Text>" vira <Expected>' -ForEach @(
     @{Text='sem_internet'; Expected='sem_internet'}, @{Text='  Notebook   Lento '; Expected='notebook_lento'},
     @{Text='Sem-Internet'; Expected='sem_internet'}, @{Text='Lentidão'; Expected='notebook_lento'},
-    @{Text='WiFi'; Expected='sem_internet'}, @{Text='Bateria'; Expected='bateria'}, @{Text='x$;y'; Expected='x_y'}) {
+    @{Text='WiFi'; Expected='sem_internet'}, @{Text='Bateria'; Expected='bateria'}, @{Text='x$;y'; Expected='x_y'},
+    @{Text='Impressora'; Expected='sem_impressao'}, @{Text='Não imprime'; Expected='sem_impressao'},
+    @{Text='Sem som'; Expected='sem_audio'}, @{Text='Áudio'; Expected='sem_audio'},
+    @{Text='Tela'; Expected='tela_com_problema'}, @{Text='Vídeo'; Expected='tela_com_problema'},
+    @{Text='Sem espaço'; Expected='disco_cheio'}, @{Text='Disco Cheio'; Expected='disco_cheio'}) {
     ConvertTo-OnsSymptomKey $Text | Should -BeExactly $Expected
   }
 }

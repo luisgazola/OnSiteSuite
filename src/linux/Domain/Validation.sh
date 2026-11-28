@@ -55,6 +55,10 @@ ons_normalize_symptom() {
   case "$value" in
     lento|lentidao|notebook_lento|computador_lento) printf 'notebook_lento' ;;
     wifi|wi_fi|rede|sem_rede|sem_internet) printf 'sem_internet' ;;
+    impressora|nao_imprime|sem_impressao|impressao) printf 'sem_impressao' ;;
+    audio|som|sem_som|sem_audio) printf 'sem_audio' ;;
+    tela|video|monitor|sem_video|tela_com_problema) printf 'tela_com_problema' ;;
+    disco|disco_cheio|sem_espaco|armazenamento_cheio) printf 'disco_cheio' ;;
     *) printf '%s' "$value" ;;
   esac
 }

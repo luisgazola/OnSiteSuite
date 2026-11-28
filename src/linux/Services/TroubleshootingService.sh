@@ -12,7 +12,8 @@ ons_troubleshooting_steps() {
 
 probe_troubleshooting() {
   if [[ -z "${SYMPTOM:-}" ]]; then
-    make_result "INCONCLUSIVO" "Sintoma não informado (--symptom)" '' 'Use --symptom notebook_lento, sem_internet ou bateria para gerar o fluxo de investigação.'
+    make_result "INCONCLUSIVO" "Sintoma não informado (--symptom)" '' \
+      "Use --symptom com um destes: $(jq -r 'keys | join(", ")' "$ROOT_DIR/config/troubleshooting-flows.json")."
     return
   fi
   local symptom_key steps
