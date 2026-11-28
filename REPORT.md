@@ -16,7 +16,7 @@
 | :--- | :--- | :--- |
 | `tests/run-linux.sh` (16 arquivos) | Local (Gentoo, Bash 5.3, jq 1.8.2) e CI | Verde |
 | `tests/lint-linux.sh` | Local (ShellCheck 0.11.0) e CI (ShellCheck do apt) | Verde |
-| `tests/lint-windows.ps1` | Local (PSScriptAnalyzer 1.25.0); CI a partir deste envio | Verde localmente |
+| `tests/lint-windows.ps1` | Local e CI (PSScriptAnalyzer 1.25.0) | Verde em `8e8c687` |
 | `tests/run-windows.ps1` (6 arquivos) | CI (`windows-2022`) e local (Gentoo, PowerShell 7.6.6) | Verde |
 | Hardware real (impressoras, guilhotina, USB, Windows) | — | Não realizado |
 
