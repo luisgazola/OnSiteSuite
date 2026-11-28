@@ -1,41 +1,55 @@
 # Changelog
 
-## Não lançado — refatoração, validação e CI
+## 2.3.0 — Qualidade, paridade entre plataformas e release automatizada (28/11/2026)
+
+### Adicionado
+
+- Quatro fluxos de troubleshooting: `sem_impressao`, `sem_audio`, `tela_com_problema` e `disco_cheio`, com apelidos em português ("Não imprime", "Sem som", "Vídeo", "Sem espaço"). `--symptom` / `-Symptom` aceitam texto natural nas duas plataformas.
+- Templates de laudo compartilhados em `src/templates/report/`: Linux e Windows geram o mesmo HTML e TXT. O HTML do Windows passa a trazer host, serial informado e contagem por estado.
+- JSON Schemas dos anexos USB: `config/usb-summary.schema.json` e `config/usb-comparison.schema.json`.
+- Release pela CI: uma tag `vX.Y.Z` publica a release com `.tar.gz`, `.zip` e `SHA256SUMS` (`.github/workflows/release.yml`); `scripts/release.sh` faz as conferências locais e cria a tag.
+- Roteiro de homologação em hardware real: [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md).
 
 ### Corrigido
 
-- Windows (apontado pelo PSScriptAnalyzer): o registro de eventos USB usava `$event`, variável automática do PowerShell, como parâmetro; a coleta de armazenamento tinha `catch` vazio, agora com `Write-Verbose`.
-- Windows: `Invoke-OnsWindowsUsbMonitor` falhava ao concluir o monitor USB (`$report` sobrescrevia o parâmetro `[scriptblock]$Report`, pois nomes de variável não diferenciam maiúsculas no PowerShell). Encontrado pela primeira execução da CI.
-- Evidências de `storage`, `network`, `print_batch` e `usb_monitor` gravavam a sequência literal `\n` em vez de quebra de linha nos relatórios JSON/TXT/HTML.
-- O cabeçalho do relatório HTML e o resumo do terminal omitiam a contagem de `FALHA`.
-- `--help` exibia a versão fixa no código; agora lê `VERSION`.
-- `--symptom` aceita texto natural (`"Notebook Lento"`, `Lentidão`, `WiFi`) por normalização com regex.
-- Padrões `cond && A || B` (executavam `B` quando `A` falhava) substituídos por `if/else` nos adapters.
+- Evidências de `storage`, `network`, `print_batch` e `usb_monitor` gravavam a sequência literal `\n` em vez de quebra de linha nos laudos.
+- O cabeçalho HTML e o resumo do terminal omitiam a contagem de `FALHA`.
+- `--help` mostrava versão fixa no código; agora lê `VERSION`.
+- Padrões `cond && A || B` (executavam `B` quando `A` falhava) substituídos por `if/else` nos adaptadores Linux.
+- Windows: o monitor USB quebrava ao concluir, porque `$report` sobrescrevia o parâmetro `[scriptblock]$Report` (nomes de variável não diferenciam maiúsculas no PowerShell).
+- Windows: o registro de eventos USB usava `$event`, variável automática do PowerShell; a coleta de armazenamento tinha `catch` vazio (agora `Write-Verbose`).
+- Windows: o campo `host` do laudo vinha de `$env:COMPUTERNAME` e saía nulo fora do Windows; agora usa `[Environment]::MachineName`.
+- Windows: o HTML convertia letras acentuadas em entidades numéricas (`Solu&#231;&#245;es`); agora só `& < > " '` são escapados, como no Linux.
+- Teste de injeção HTML do Linux (`! grep` sob `set -e`) nunca falhava; agora falha de fato.
 
 ### Alterado
 
-- Windows: regras de entrada centralizadas em `src/windows/Domain/Validation.ps1` e baseline USB validado só por `Read-OnsUsbBaseline` ([ADR 0002](docs/adr/0002-paridade-de-validacao-no-windows.md)). O Controller valida o nome da fila logo na entrada; `-Symptom` aceita texto natural como no Linux.
-- Linux: menu e assistente de impressão devolvem a escolha por nameref, sem as globais `ONS_MENU_ACTION`, `ONS_SELECTED_TESTS` e `ONS_PRINT_*`.
-- Comentários e ajuda (`Get-Help`) sem números de versão antigos fixos.
-- Validações centralizadas em `src/linux/Domain/Validation.sh`; constantes em `src/linux/Domain/Constants.sh` ([ADR 0001](docs/adr/0001-validacao-de-dominio-e-controller-modular.md)).
-- `SessionController.sh` dividido em funções de parsing, validação e execução.
-- Catálogo valida todos os IDs com uma única chamada `jq`; o menu lê os títulos uma vez por exibição.
-- Baseline USB validado por uma única função (`ons_usb_check_baseline`).
+- Validação de entrada centralizada e testada: `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1` ([ADR 0001](docs/adr/0001-validacao-de-dominio-e-controller-modular.md), [ADR 0002](docs/adr/0002-paridade-de-validacao-no-windows.md)).
+- Controllers modulares nas duas plataformas: opções com padrões num só lugar e etapas separadas de validação, roteamento e execução. No Windows, Views e worker USB chegam como dependências ([ADR 0003](docs/adr/0003-templates-de-laudo-e-controller-windows.md)).
+- `ReportService` dividido em montagem do contrato, renderização de template e gravação, nas duas plataformas.
+- View Linux devolve as escolhas por nameref, sem as globais `ONS_MENU_ACTION`, `ONS_SELECTED_TESTS` e `ONS_PRINT_*`.
+- Constantes de domínio (`Domain/Constants.sh`, `Domain/Constants.ps1`); catálogo validado com uma única chamada `jq`.
+- `scripts/publish-github.sh` removido (aceitava só a 2.2.0); substituído por `scripts/release.sh`.
+
+### Mudanças de comportamento
+
+- `--usb-interval` aceita no máximo 6 casas decimais.
+- Lista de testes vazia ou malformada passa a mostrar mensagem de erro (antes saía com código 2 em silêncio).
+- Valor ausente em opção (`--tests` sem valor) também exibe a ajuda; o código de saída continua 2.
+- Windows: o nome da fila de impressão é validado logo na entrada.
+
+### Testes e qualidade
+
+- Linux: `tests/lib/assert.sh` e testes de unidade para validação, Controller, View, ReportService, paridade de catálogo e ferramentas de release; os testes leem a versão de `VERSION`.
+- Windows: testes migrados para **Pester 6.2.0** (`tests/windows/*.Tests.ps1`, 109 testes), executáveis no Windows e com `pwsh` no Linux.
+- Laudo e anexos USB validados contra JSON Schema 2020-12 (`tests/lib/json-schema.sh`: python3 jsonschema ou `Test-Json` do PowerShell).
+- Análise estática: ShellCheck (severidade `info`) e PSScriptAnalyzer 1.25.0, com exclusões justificadas em `.shellcheckrc` e `PSScriptAnalyzerSettings.psd1`.
+- CI no GitHub Actions (`.github/workflows/ci.yml`): Linux (ShellCheck + suíte) e Windows (PSScriptAnalyzer + Pester).
 
 ### Documentação
 
-- README reescrito no padrão do workspace, com `README.en-US.md`; novos `NOTICE.md` (licenças lidas dos metadados instalados) e `MAINTAINERS.md`; `CONTRIBUTING.md`, `SECURITY.md` (pt-BR) e `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) atualizados.
-
-### Testes
-
-- PSScriptAnalyzer 1.25.0 (`tests/lint-windows.ps1`, `PSScriptAnalyzerSettings.psd1`) sem achados de Error/Warning nos 28 scripts PowerShell; passo obrigatório no job Windows da CI e opcional em `tests/run-windows.ps1`.
-- `tests/terminal-windows.ps1` registra um dublê de `pwsh.exe` fora do Windows, permitindo rodar `tests/run-windows.ps1` com `pwsh` no Linux; no Windows o executável real continua exigido.
-- Novos `tests/view-linux.sh` (11 asserções) e `tests/validation-windows.ps1`, este incluído em `tests/run-windows.ps1`.
-- ShellCheck (`tests/lint-linux.sh`, `.shellcheckrc`) sem avisos em severidade `info`; CI do GitHub Actions em `.github/workflows/ci.yml` (Linux: lint + testes; Windows: `tests/run-windows.ps1`).
-- `architecture-linux.sh`: a checagem de injeção HTML usava `! grep` e nunca falhava com `set -e`; agora falha de fato (verificado removendo o escape).
-- Removidas variáveis locais sem uso apontadas pelo ShellCheck; `CDPATH= cd` passou a `CDPATH='' cd`.
-- Testes Linux leem a versão de `VERSION` em vez do literal `2.2.0`; `cleanup-linux.sh` valida o formato SemVer por regex. Verificado rodando a suíte com `VERSION=9.9.9`.
-- `tests/lib/assert.sh` e novos `unit-validation-linux.sh` (56 asserções), `controller-linux.sh` (21) e `regression-linux.sh` (12), incluídos em `tests/run-linux.sh`.
+- README no padrão do workspace, com `README.en-US.md`; novos `NOTICE.md` (licenças lidas dos metadados instalados) e `MAINTAINERS.md`; `CONTRIBUTING.md`, `SECURITY.md` e `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) atualizados.
+- Relato privado de vulnerabilidades habilitado no GitHub.
 
 ## 2.2.0 — USB Diagnostic Lab
 

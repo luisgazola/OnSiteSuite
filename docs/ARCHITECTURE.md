@@ -1,4 +1,4 @@
-# Arquitetura — OnSiteSuite v2.2.0
+# Arquitetura — OnSiteSuite v2.3.0
 
 ## Objetivo
 
@@ -44,7 +44,7 @@ As ferramentas opcionais de suporte não são carregadas automaticamente. O cole
 - Coletas locais e passivas por padrão; rede externa exige autorização, impressão física exige consentimento.
 - Sem criação de OS obrigatória, sem elevação automática de privilégios, sem reparos por padrão.
 - A remoção de shims internos (`Start.ps1`, `src/linux/probes.sh`, `src/linux/equipment.sh` e `src/windows/Equipment.ps1`) pode afetar integrações não oficiais que importavam arquivos internos. Veja [`CLEANUP_2.0.3.md`](CLEANUP_2.0.3.md).
-- O código PowerShell não foi executado em Windows real neste release. Os testes mockados (`tests/*-windows.ps1`) rodam na CI em `windows-2022`.
+- O código PowerShell não foi executado num Windows de usuário. Os testes Pester (`tests/windows/*.Tests.ps1`) rodam na CI em `windows-2022` e com `pwsh` no Linux.
 
 ## Testes
 
@@ -59,11 +59,15 @@ pwsh -NoProfile -File ./tests/run-windows.ps1
 
 | Arquivo | Cobertura |
 | :--- | :--- |
-| `tests/unit-validation-linux.sh`, `tests/validation-windows.ps1` | Regras de `Domain/Validation.*` |
+| `tests/unit-validation-linux.sh`, `tests/windows/Validation.Tests.ps1` | Regras de `Domain/Validation.*` |
 | `tests/controller-linux.sh` | Parsing e combinação de opções do `SessionController.sh` |
 | `tests/view-linux.sh` | Menu e assistente de impressão devolvendo a escolha por nameref |
 | `tests/regression-linux.sh` | Bugs corrigidos na refatoração |
-| `tests/*-linux.sh` restantes, `tests/*-windows.ps1` restantes | Serviços, adaptadores e CLI com dublês (sysfs, `lp`, `kgx`, CIM, spooler) |
+| `tests/report-linux.sh`, `tests/windows/Report.Tests.ps1` | Templates compartilhados e laudo completo |
+| `tests/windows/Controller.Tests.ps1` | Opções, validação e roteamento do Controller Windows |
+| `tests/catalog-parity-linux.sh` | Todo ID do catálogo implementado nas duas plataformas |
+| `tests/release-linux.sh` | Extração das notas do CHANGELOG |
+| `tests/*-linux.sh` restantes, `tests/windows/*.Tests.ps1` restantes | Serviços, adaptadores e CLI com dublês (sysfs, `lp`, `kgx`, CIM, spooler) |
 
 A CI (`.github/workflows/ci.yml`) executa as duas suítes em pull requests e pushes no `main`.
 
@@ -94,3 +98,11 @@ A CI (`.github/workflows/ci.yml`) executa as duas suítes em pull requests e pus
 `UsbMonitorService` gerencia a sessão e escreve o fluxo de eventos. `UsbAnalysisService` recebe esse fluxo, uma fotografia inicial/final e os parâmetros de amostragem e gera `usb-resumo.json`. Com uma referência externa, também gera `usb-comparacao.json`. O adaptador Windows recebe PnP IDs e o Linux recebe o caminho de dispositivos do sysfs; as camadas de domínio **não inferem eletricidade nem defeitos físicos**.
 
 Os relatórios canônicos permanecem em `schemaVersion=2.0`. Os anexos analíticos possuem `schemaVersion=1.0` e não alteram a estrutura dos laudos antigos.
+
+## Laudo e Controller Windows — v2.3.0
+
+- `src/templates/report/` guarda o HTML e o TXT do laudo, compartilhados: o `ReportService` de cada plataforma monta o
+  contrato JSON, renderiza os templates numa única passada (`{{campo}}` com escape no HTML) e grava os arquivos.
+- O Controller Windows recebe um objeto de opções (`New-OnsWindowsSessionOptions`) e as dependências, incluindo as Views;
+  `OnSiteSuite.ps1` só repassa os parâmetros informados. Decisão em [ADR 0003](adr/0003-templates-de-laudo-e-controller-windows.md).
+- Release: a tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reaproveita a CI e publica pacotes com `SHA256SUMS`.

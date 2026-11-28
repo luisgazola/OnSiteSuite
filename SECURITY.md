@@ -4,13 +4,13 @@
 
 | Versão | Suporte |
 | :--- | :--- |
-| 2.2.x (e o `main`) | Correções de segurança |
-| < 2.2 | Sem suporte: atualize para a versão mais recente |
+| 2.3.x (e o `main`) | Correções de segurança |
+| < 2.3 | Sem suporte: atualize para a versão mais recente |
 
 ## Como relatar uma vulnerabilidade
 
 - **Não abra issue pública** com detalhes de uma vulnerabilidade, nem anexe laudos, logs de host, dados de clientes ou números de série.
-- O relato privado de vulnerabilidades do GitHub (*Private vulnerability reporting*) **não está habilitado** neste repositório. Até que esteja, abra uma issue pedindo um canal privado, **sem descrever a falha**, ou use um canal privado já estabelecido com o mantenedor ([MAINTAINERS.md](MAINTAINERS.md)).
+- Use o relato privado do GitHub: aba **Security** → **Report a vulnerability** ([link direto](https://github.com/luisgazola/OnSiteSuite/security/advisories/new)). O relato fica visível só para o mantenedor.
 - Inclua plataforma, versão (`VERSION`), passos para reproduzir e impacto esperado.
 
 Não há prazo de resposta garantido: o projeto é mantido por uma pessoa.

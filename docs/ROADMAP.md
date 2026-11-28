@@ -24,7 +24,7 @@
 - SMART detalhado padronizado, saúde de bateria por fabricante, estresse/memória prolongados.
 - Procedimentos de reparo com rollback, confirmação e auditoria.
 - Banco local opcional, histórico de relatórios, comparação temporal, API autenticada e integração opcional com ExcelsiorDesk.
-- Pester no Windows, assinatura, SBOM e releases reproduzíveis (CI, ShellCheck e PSScriptAnalyzer entregues — ver abaixo).
+- Assinatura, SBOM e releases reproduzíveis (CI, ShellCheck, PSScriptAnalyzer, Pester e release por tag entregues na 2.3.0).
 
 **Não classificar pendências como implementadas.**
 
@@ -56,9 +56,22 @@
 - Linux: topologia/VID/PID extraídos do snapshot sysfs.
 - Continuam planejados como incrementos futuros: mecanismo de notificação nativa de eventos, diagnóstico de erros de controlador USB e medições mais profundas somente quando as APIs disponibilizarem dados confiáveis.
 
-## Não lançado (branch `refactor/linux-domain-validation`)
+## Entregue na v2.3.0
 
-- Validação de entrada centralizada e testada no Linux e no Windows ([ADR 0001](adr/0001-validacao-de-dominio-e-controller-modular.md), [ADR 0002](adr/0002-paridade-de-validacao-no-windows.md)).
-- Controller Linux modular; View devolvendo escolhas sem variáveis globais.
-- CI no GitHub Actions: Linux (ShellCheck + suíte) e Windows (PSScriptAnalyzer + testes mockados em PowerShell 7). Ainda **não** é homologação em hardware real.
-- Correções: quebras de linha nas evidências, contagem de `FALHA` no HTML, teste de injeção HTML que nunca falhava e monitor USB do Windows que quebrava ao concluir.
+- Validação de entrada centralizada e testada no Linux e no Windows (ADR 0001, ADR 0002).
+- Controllers modulares nas duas plataformas; View Linux sem variáveis globais; Views Windows injetadas.
+- Laudo com templates compartilhados: HTML e TXT iguais nas duas plataformas (ADR 0003).
+- 7 fluxos de troubleshooting (antes 3), com texto natural.
+- JSON Schemas dos anexos USB; teste de paridade do catálogo.
+- CI (ShellCheck, PSScriptAnalyzer, suíte Linux, Pester 6.2.0) e release publicada a partir de tag.
+- Roteiro de homologação em hardware real ([HOMOLOGACAO.md](HOMOLOGACAO.md)); a homologação em si continua pendente.
+
+## Próximos passos (após a 2.3.0)
+
+| Prioridade | Item | Observação |
+| :--- | :--- | :--- |
+| Alta | Executar o roteiro de homologação | Windows 10/11, impressora com driver, térmica ESC/POS com guilhotina, USB físico |
+| Média | Histórico e comparação de laudos completos | Generalizar a comparação que já existe para o USB |
+| Média | Pacotes por distribuição | ebuild (Gentoo), AUR, `.deb`; scripts assinados no Windows; SBOM |
+| Baixa | Integração opcional com o ExcelsiorDesk | Enviar o laudo a um chamado, sem perder o modo offline |
+| Baixa | Interface gráfica | Qt6 ou equivalente, trocando só as Views |

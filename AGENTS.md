@@ -18,13 +18,14 @@ bash tests/lint-linux.sh             # ShellCheck (exige shellcheck instalado)
 ```
 
 ```bash
-pwsh -NoProfile -File tests/run-windows.ps1   # suíte Windows (dublês) + lint opcional
+pwsh -NoProfile -File tests/run-windows.ps1   # Pester 6.2.0 (tests/windows) + lint opcional
 pwsh -NoProfile -File tests/lint-windows.ps1  # PSScriptAnalyzer 1.25.0
 ```
 
 ## Regras do projeto
 
-- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1`, com teste em `tests/unit-validation-linux.sh` / `tests/validation-windows.ps1` antes da implementação.
+- Novas regras de entrada entram em `src/linux/Domain/Validation.sh` e `src/windows/Domain/Validation.ps1`, com teste em `tests/unit-validation-linux.sh` / `tests/windows/Validation.Tests.ps1` antes da implementação.
+- Layout do laudo: `src/templates/report/` (compartilhado). Cmdlets só do Windows em testes Pester viram funções dublê, não `Mock`.
 - PowerShell 7.6.6 (`app-shells/pwsh`, compilado no Gentoo) está instalado nesta máquina: rode `pwsh -NoProfile -File tests/run-windows.ps1` antes do push. Os testes usam dublês; a CI (`windows-2022`) continua sendo a verificação no Windows real do runner.
 - Rede desta máquina: IPv6 até a PowerShell Gallery não completa; para `Find-PSResource`/`Install-PSResource`, use `DOTNET_SYSTEM_NET_DISABLEIPV6=1` no processo do `pwsh`.
 - PowerShell: não reutilize o nome de um parâmetro tipado como variável local (nomes não diferenciam maiúsculas).
