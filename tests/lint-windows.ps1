@@ -13,7 +13,7 @@ if (-not $module) {
 Import-Module $module
 $settings = Join-Path $root 'PSScriptAnalyzerSettings.psd1'
 $codeFiles = @(Get-ChildItem -Path (Join-Path $root 'src/windows') -Recurse -Filter '*.ps1') + @(Get-Item (Join-Path $root 'OnSiteSuite.ps1'))
-$testFiles = @(Get-ChildItem -Path (Join-Path $root 'tests') -Filter '*.ps1')
+$testFiles = @(Get-ChildItem -Path (Join-Path $root 'tests') -Recurse -Filter '*.ps1')
 $findings = @($codeFiles | ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Settings $settings })
 # Dublês: mesma assinatura do cmdlet original (parâmetros sem uso) e substituição de cmdlets nativos.
 $testSettings = Import-PowerShellDataFile $settings

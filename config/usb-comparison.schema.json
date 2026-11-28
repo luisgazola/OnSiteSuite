@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://excelsior.local/schemas/onsitesuite-usb-comparison-v1.json",
+  "title": "OnSiteSuite usb-comparacao.json (schemaVersion 1.0)",
+  "type": "object",
+  "required": ["schemaVersion", "product", "comparisonType", "reference", "current", "delta", "observedDeviceKeys", "interpretation"],
+  "$defs": {
+    "session": {
+      "type": "object",
+      "required": ["version", "startedAt", "samples", "intervalSeconds"],
+      "properties": {
+        "version": { "type": "string" },
+        "startedAt": { "type": ["string", "null"] },
+        "samples": { "type": "integer", "minimum": 0 },
+        "intervalSeconds": { "type": "number" }
+      }
+    }
+  },
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "product": { "const": "OnSiteSuite" },
+    "comparisonType": { "const": "USB_SESSION_DELTA" },
+    "reference": { "$ref": "#/$defs/session" },
+    "current": { "$ref": "#/$defs/session" },
+    "delta": {
+      "type": "object",
+      "required": ["connections", "disconnections", "reconnections"],
+      "properties": {
+        "connections": { "type": "integer" },
+        "disconnections": { "type": "integer" },
+        "reconnections": { "type": "integer" }
+      }
+    },
+    "observedDeviceKeys": {
+      "type": "object",
+      "required": ["previous", "current"],
+      "properties": {
+        "previous": { "type": "array", "items": { "type": "string" } },
+        "current": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "interpretation": { "type": "string" }
+  }
+}

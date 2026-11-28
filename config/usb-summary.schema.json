@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://excelsior.local/schemas/onsitesuite-usb-summary-v1.json",
+  "title": "OnSiteSuite usb-resumo.json (schemaVersion 1.0)",
+  "type": "object",
+  "required": ["schemaVersion", "product", "version", "collectionMethod", "intervalSeconds", "samples",
+               "startedAt", "endedAt", "initialDeviceCount", "finalDeviceCount", "metrics", "devices", "limitations"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "product": { "const": "OnSiteSuite" },
+    "version": { "type": "string" },
+    "collectionMethod": { "enum": ["usb_sysfs_periodic_snapshot", "windows_cim_pnp_periodic_snapshot"] },
+    "intervalSeconds": { "type": "number", "minimum": 0.2, "maximum": 60 },
+    "samples": { "type": "integer", "minimum": 0 },
+    "startedAt": { "type": ["string", "null"] },
+    "endedAt": { "type": ["string", "null"] },
+    "initialDeviceCount": { "type": "integer", "minimum": 0 },
+    "finalDeviceCount": { "type": "integer", "minimum": 0 },
+    "metrics": {
+      "type": "object",
+      "required": ["connections", "disconnections", "reconnections", "affectedDevices"],
+      "properties": {
+        "connections": { "type": "integer", "minimum": 0 },
+        "disconnections": { "type": "integer", "minimum": 0 },
+        "reconnections": { "type": "integer", "minimum": 0 },
+        "affectedDevices": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "port", "vidPid", "label", "initialPresent", "finalPresent",
+                     "connections", "disconnections", "reconnections", "firstEvent", "lastEvent"],
+        "properties": {
+          "key": { "type": "string" },
+          "port": { "type": ["string", "null"], "description": "Topologia sysfs no Linux; null no Windows (porta física não inferida)." },
+          "vidPid": { "type": "string" },
+          "label": { "type": "string" },
+          "initialPresent": { "type": "boolean" },
+          "finalPresent": { "type": "boolean" },
+          "connections": { "type": "integer", "minimum": 0 },
+          "disconnections": { "type": "integer", "minimum": 0 },
+          "reconnections": { "type": "integer", "minimum": 0 },
+          "firstEvent": { "type": ["string", "null"] },
+          "lastEvent": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}

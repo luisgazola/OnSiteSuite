@@ -30,13 +30,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4.2.2
-      - name: Instalar PSScriptAnalyzer
+      - name: Instalar PSScriptAnalyzer e Pester
         shell: pwsh
-        run: Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Repository PSGallery -Scope CurrentUser -TrustRepository
+        run: |
+          Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Repository PSGallery -Scope CurrentUser -TrustRepository
+          Install-PSResource -Name Pester -Version 6.2.0 -Repository PSGallery -Scope CurrentUser -TrustRepository
       - name: PSScriptAnalyzer
         shell: pwsh
         run: ./tests/lint-windows.ps1
-      - name: Testes mockados
+      - name: Testes Pester (dublês)
         shell: pwsh
         run: |
           $PSVersionTable.PSVersion

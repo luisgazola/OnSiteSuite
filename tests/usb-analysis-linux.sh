@@ -4,6 +4,14 @@ ROOT="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d '\r\n' < "$ROOT/VERSION")"
 TMP="$(mktemp -d)"; trap 'rm -rf -- "$TMP"' EXIT
 source "$ROOT/src/linux/Services/UsbAnalysisService.sh"
+source "$ROOT/tests/lib/json-schema.sh"
+# Valida contra o schema quando houver validador; 77 (sem validador) não é falha.
+assert_schema() {
+  local status=0; ons_test_validate_schema "$ROOT/config/$1" "$2" || status=$?
+  if ((status == 77)); then SCHEMA_NOTE=" (schemas não validados: sem validador)"; return 0; fi
+  ((status == 0)) || { printf 'Falha: %s não segue config/%s.\n' "$2" "$1" >&2; exit 1; }
+}
+SCHEMA_NOTE=''
 cat > "$TMP/events.jsonl" <<'DATA'
 {"time":"2026-01-01T00:00:00Z","event":"INICIO","device":"Dispositivos iniciais: 1"}
 {"time":"2026-01-01T00:00:01Z","event":"DESCONECTADO","device":"1-1|abcd:1234|Dispositivo de teste"}
@@ -20,6 +28,7 @@ jq -e '.product=="OnSiteSuite" and .version=="2.2.0" and .schemaVersion=="1.0" a
   (.devices|length)==2 and .devices[0].key=="1-1|abcd:1234" and
   .devices[0].initialPresent and .devices[0].finalPresent and
   .devices[1].initialPresent==false and .devices[1].finalPresent' "$TMP/usb-resumo.json" >/dev/null
+assert_schema usb-summary.schema.json "$TMP/usb-resumo.json"
 # Integração real com o monitor, sem depender de temporização de hotplug simulada.
 mkdir -p "$TMP/sysfs/2-3"
 printf 'abcd\n' > "$TMP/sysfs/2-3/idVendor"
@@ -36,7 +45,9 @@ comparison="$(find "$TMP/compare" -name usb-comparacao.json -print -quit)"
 [[ -s "$comparison" ]]
 jq -e '.comparisonType=="USB_SESSION_DELTA" and .reference.version=="2.2.0" and
   .delta.reconnections==-1 and .current.intervalSeconds==0.2' "$comparison" >/dev/null
+assert_schema usb-summary.schema.json "$first"
+assert_schema usb-comparison.schema.json "$comparison"
 if ONS_USB_SYSFS="$TMP/sysfs" "$ROOT/onsite.sh" --usb-monitor --foreground --usb-interval 0.2 --usb-samples 1 --usb-baseline "$TMP/absent.json" --output "$TMP/nope" >"$TMP/rejected" 2>&1; then
   printf 'Falha: baseline inexistente aceita.\n' >&2; exit 1
 fi
-printf 'OK: estatísticas USB determinísticas, integração, comparação de sessões e baseline inválida.\n'
+printf 'OK: estatísticas USB determinísticas, integração, comparação de sessões, JSON Schema e baseline inválida%s.\n' "$SCHEMA_NOTE"
