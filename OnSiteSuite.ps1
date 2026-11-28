@@ -1,8 +1,9 @@
 <#
 .SYNOPSIS
-    OnSiteSuite v2.2.0 - Diagnóstico de Field Service para Windows.
+    OnSiteSuite - Diagnóstico de Field Service para Windows (versão no arquivo VERSION).
 .DESCRIPTION
-    Usa os serviços migrados de FieldServiceSuite 1.2.0. OS opcional.
+    Diagnóstico local e offline com relatórios JSON/TXT/HTML. Ordem de serviço opcional.
+    Arquitetura MVC + Service Layer em src/windows (ver docs/ARCHITECTURE.md).
 .EXAMPLE
     .\OnSiteSuite.ps1 -ListTests
 .EXAMPLE
