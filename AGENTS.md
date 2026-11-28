@@ -32,4 +32,4 @@ pwsh -NoProfile -File tests/lint-windows.ps1  # PSScriptAnalyzer 1.25.0
 - Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.
 - Adapters não imprimem menus; Views não coletam hardware; Services não leem stdin.
 - Nunca imprimir de verdade nem acionar guilhotina em testes: use os mocks de `lp`/`kgx`.
-- Não executar `scripts/publish-github.sh` sem pedido explícito (faz push e tag).
+- Releases: `scripts/release.sh X.Y.Z` cria a tag localmente; `--push` envia a tag e a CI (`release.yml`) publica. Só com pedido explícito.
