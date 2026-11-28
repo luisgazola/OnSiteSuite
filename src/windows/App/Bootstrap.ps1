@@ -1,4 +1,5 @@
 # Composition root PowerShell: constrói dependências reais (scriptblocks), e não string aliases.
+. (Join-Path $PSScriptRoot '../Domain/Constants.ps1')
 . (Join-Path $PSScriptRoot '../Domain/Validation.ps1')
 . (Join-Path $PSScriptRoot '../Domain/DiagnosticResult.ps1')
 . (Join-Path $PSScriptRoot '../Adapters/WindowsDiagnosticAdapter.ps1')

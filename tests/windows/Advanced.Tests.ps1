@@ -2,7 +2,7 @@
 BeforeAll {
   Set-StrictMode -Version Latest
   $script:root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-  foreach ($file in 'Domain/Validation.ps1', 'Domain/DiagnosticResult.ps1', 'Services/PrintService.ps1', 'Services/UsbAnalysisService.ps1', 'Services/UsbMonitorService.ps1') {
+  foreach ($file in 'Domain/Constants.ps1', 'Domain/Validation.ps1', 'Domain/DiagnosticResult.ps1', 'Services/PrintService.ps1', 'Services/UsbAnalysisService.ps1', 'Services/UsbMonitorService.ps1') {
     . (Join-Path $script:root "src/windows/$file")
   }
 }

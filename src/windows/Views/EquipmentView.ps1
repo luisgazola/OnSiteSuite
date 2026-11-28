@@ -4,8 +4,8 @@ function Show-OnsEquipmentInfo([object]$Info, [string]$Version) {
   Write-Host '======================================================================' -ForegroundColor DarkCyan
   Write-Host "  OnSiteSuite v$Version | EXCELSIOR SOLUÇÕES" -ForegroundColor Cyan
   Write-Host '  Suíte de diagnóstico, troubleshooting e laudos de Field Service'
-  Write-Host '  Autoria: Excelsior Soluções em Tecnologia'
-  Write-Host '  Desenvolvedor: Luís Gazola'
+  Write-Host "  Autoria: $(Get-OnsCompanyName)"
+  Write-Host "  Desenvolvedor: $(Get-OnsDeveloperName)"
   Write-Host '----------------------------------------------------------------------' -ForegroundColor DarkCyan
   Write-Host '  IDENTIFICAÇÃO DO EQUIPAMENTO (coleta local; sem alterações)'
   $rows = @(
