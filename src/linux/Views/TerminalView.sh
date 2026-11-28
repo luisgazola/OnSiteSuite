@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # View de terminal: ajuda, menu, progresso e perguntas. Não executa diagnósticos.
-# ONS_MENU_ACTION, ONS_SELECTED_TESTS e ONS_PRINT_* são saídas lidas pelo SessionController.
-# shellcheck disable=SC2034
+# As escolhas do técnico voltam num array associativo do chamador (nameref), sem globais.
 ons_usage() {
 local version="${1:-}"
 printf 'OnSiteSuite %s — diagnóstico local Linux | Excelsior Soluções\n' "${version:-?}"
@@ -41,8 +40,13 @@ Sem opções, abre seleção se houver terminal; em automação executa conjunto
 Nenhuma elevação ou reparo automático. Rede externa exige --online.
 HELP
 }
+# Saída em $4 (array associativo): [action]=tests|usb|print e [tests]=ids separados por vírgula.
+# Retorna 10 quando o técnico sai (q) ou a entrada termina.
 ons_select_tests() {
  local current="$1" version="$2" catalog="$3" id title answer mark i
+ local -n _ons_choice="$4"
+ # shellcheck disable=SC2154 # chaves de array associativo via nameref (ShellCheck lê como índice)
+ _ons_choice=([action]='' [tests]='')
  local -a ids initial
  local -A chosen=() titles=()
  # Uma leitura do catálogo por menu (antes: um processo jq por item a cada redesenho).
@@ -59,10 +63,11 @@ ons_select_tests() {
    printf 'a=Todos passivos | r=Executar | u=Monitor USB (nova janela) | p=Imprimir recibos | q=Sair\n'
    read -r -p 'Escolha: ' answer || return 10
    case "$answer" in
-     u|U) ONS_MENU_ACTION=usb; return 0 ;;
-     p|P) ONS_MENU_ACTION=print; return 0 ;;
-     r|R) ONS_MENU_ACTION=tests; ONS_SELECTED_TESTS=''; for id in "${ids[@]}"; do
-             [[ "${chosen[$id]:-}" == 1 ]] && ONS_SELECTED_TESTS+="${ONS_SELECTED_TESTS:+,}$id"
+     u|U) _ons_choice[action]=usb; return 0 ;;
+     p|P) _ons_choice[action]=print; return 0 ;;
+     r|R) _ons_choice[action]=tests
+           for id in "${ids[@]}"; do
+             if [[ "${chosen[$id]:-}" == 1 ]]; then _ons_choice[tests]+="${_ons_choice[tests]:+,}$id"; fi
            done
            return 0 ;;
      q|Q) return 10 ;;
@@ -82,7 +87,9 @@ ons_report_saved() {
 }
 
 # View interativa: mantém perguntas fora dos serviços de impressão.
+# Saída em $1 (array associativo): queue, count, brand, model, raw e cut. Retorna 1 se cancelado.
 ons_prompt_print_batch() {
+ local -n _ons_print="$1"
  local queue count response raw cut brand model
  command -v lpstat >/dev/null 2>&1 && { printf '\nFilas CUPS disponíveis:\n'; lpstat -a 2>/dev/null || true; }
  read -r -p 'Nome exato da fila CUPS (vazio = cancelar): ' queue || return 1
@@ -104,6 +111,5 @@ ons_prompt_print_batch() {
  read -r -p 'Autoriza gasto de papel e execução? Digite SIM: ' response || return 1
  [[ "$response" == SIM ]] || { printf 'Cancelado.\n'; return 1; }
  count="$((10#$count))"
- ONS_PRINT_QUEUE="$queue"; ONS_PRINT_COUNT="$count"; ONS_PRINT_BRAND="$brand";
- ONS_PRINT_MODEL="$model"; ONS_PRINT_RAW="$raw"; ONS_PRINT_CUT="$cut"
+ _ons_print=([queue]="$queue" [count]="$count" [brand]="$brand" [model]="$model" [raw]="$raw" [cut]="$cut")
 }

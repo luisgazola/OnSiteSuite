@@ -122,7 +122,7 @@ ons_resolve_test_selection() {
     _ons_opts[interactive]=1
   fi
   [[ -n "${_ons_opts[tests]}" ]] || _ons_opts[tests]="$ONS_DEFAULT_TESTS"
-  # Evita perder testes/relatórios por saída interativa e mantém o painel da v2.0.1.
+  # Evita perder testes/relatórios por saída interativa sem terminal.
   if ((_ons_opts[interactive])) && { [[ ! -t 0 ]] || [[ ! -t 1 ]]; }; then
     ons_fail_usage 'A seleção interativa requer terminal. Use --tests ou --all.'
   fi
@@ -132,22 +132,23 @@ ons_resolve_test_selection() {
 ons_run_interactive_menu() {
   local -n _ons_opts="$1"
   local root="$2" version="$3" catalog="$4"
+  local -A menu_choice=() print_choice=()
   while :; do
-    ons_select_tests "${_ons_opts[tests]}" "$version" "$catalog" || return 10
-    case "${ONS_MENU_ACTION:-tests}" in
+    ons_select_tests "${_ons_opts[tests]}" "$version" "$catalog" menu_choice || return 10
+    case "${menu_choice[action]}" in
       usb)
         if ! ons_launch_usb_terminal "$root" "${_ons_opts[output]}" "${_ons_opts[usb_interval]}" \
              "${_ons_opts[usb_samples]}" "${_ons_opts[usb_terminal]}" "${_ons_opts[usb_baseline]}"; then
           printf 'Não foi possível abrir uma segunda janela. Verifique o erro acima ou use --foreground.\n' >&2
         fi ;;
       print)
-        ons_prompt_print_batch || continue
-        _ons_opts[print_queue]="$ONS_PRINT_QUEUE"; _ons_opts[print_count]="$ONS_PRINT_COUNT"
-        _ons_opts[print_brand]="$ONS_PRINT_BRAND"; _ons_opts[print_model]="$ONS_PRINT_MODEL"
-        _ons_opts[print_raw]="$ONS_PRINT_RAW"; _ons_opts[print_cut]="$ONS_PRINT_CUT"
-        _ons_opts[confirm_print]=1; _ons_opts[confirm_cut]="$ONS_PRINT_CUT"; _ons_opts[tests]='printer'
+        ons_prompt_print_batch print_choice || continue
+        _ons_opts[print_queue]="${print_choice[queue]}"; _ons_opts[print_count]="${print_choice[count]}"
+        _ons_opts[print_brand]="${print_choice[brand]}"; _ons_opts[print_model]="${print_choice[model]}"
+        _ons_opts[print_raw]="${print_choice[raw]}"; _ons_opts[print_cut]="${print_choice[cut]}"
+        _ons_opts[confirm_print]=1; _ons_opts[confirm_cut]="${print_choice[cut]}"; _ons_opts[tests]='printer'
         return 0 ;;
-      *) _ons_opts[tests]="$ONS_SELECTED_TESTS"; return 0 ;;
+      *) _ons_opts[tests]="${menu_choice[tests]}"; return 0 ;;
     esac
   done
 }
