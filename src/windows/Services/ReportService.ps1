@@ -22,7 +22,7 @@ function Write-OnsWindowsReport {
 
  $payload=[ordered]@{
   schemaVersion='2.0';product='OnSiteSuite';version=$version;createdAt=$stamp.ToString('yyyy-MM-ddTHH:mm:ssZ')
-  platform='windows';host=$env:COMPUTERNAME;equipamento=$equipment;onlineChecksAuthorized=$Online
+  platform='windows';host=[Environment]::MachineName;equipamento=$equipment;onlineChecksAuthorized=$Online
   atendimento=[ordered]@{cliente=$Client;chamado=$Ticket;tecnico=$Technician;serial=$Serial}
   tests=@($results)
   summary=[ordered]@{
