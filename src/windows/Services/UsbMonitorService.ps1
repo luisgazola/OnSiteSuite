@@ -67,11 +67,12 @@ function Invoke-OnsWindowsUsbMonitor {
    $evidence="Monitor por amostragem de ${Interval}s; não detecta eventos que começam e terminam entre as leituras.`n"+($tail -join "`n")
    $result=New-OnsWindowsResult 'usb_monitor' 'Monitoramento contínuo USB' $status $summary $evidence @('Compare cabo, porta e dispositivo quando houver desconexões repetidas.')
    $session=[pscustomobject]@{RootPath=$RootPath;Output=$Output;Version=$version;Equipment=(& $Equipment);Client='';Ticket='';Technician='';Serial='';Online=$false}
-   $report=& $Report $session @($result)
-   Copy-Item -LiteralPath $log -Destination (Join-Path $report.Folder 'usb-eventos.jsonl') -Force
-   Copy-Item -LiteralPath $analysis -Destination (Join-Path $report.Folder 'usb-resumo.json') -Force
-   if ($Baseline) {Copy-Item -LiteralPath $comparison -Destination (Join-Path $report.Folder 'usb-comparacao.json') -Force}
+   # $report e $Report são a mesma variável no PowerShell: não reatribuir o parâmetro [scriptblock].
+   $writtenReport=& $Report $session @($result)
+   Copy-Item -LiteralPath $log -Destination (Join-Path $writtenReport.Folder 'usb-eventos.jsonl') -Force
+   Copy-Item -LiteralPath $analysis -Destination (Join-Path $writtenReport.Folder 'usb-resumo.json') -Force
+   if ($Baseline) {Copy-Item -LiteralPath $comparison -Destination (Join-Path $writtenReport.Folder 'usb-comparacao.json') -Force}
    Remove-Item -LiteralPath $logdir -Recurse -Force -ErrorAction SilentlyContinue
-   Write-Host "Monitor encerrado. Laudos em $($report.Folder)" -ForegroundColor Green
+   Write-Host "Monitor encerrado. Laudos em $($writtenReport.Folder)" -ForegroundColor Green
  }
 }

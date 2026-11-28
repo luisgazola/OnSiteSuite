@@ -4,6 +4,7 @@
 
 ### Corrigido
 
+- Windows: `Invoke-OnsWindowsUsbMonitor` falhava ao concluir o monitor USB (`$report` sobrescrevia o parâmetro `[scriptblock]$Report`, pois nomes de variável não diferenciam maiúsculas no PowerShell). Encontrado pela primeira execução da CI.
 - Evidências de `storage`, `network`, `print_batch` e `usb_monitor` gravavam a sequência literal `\n` em vez de quebra de linha nos relatórios JSON/TXT/HTML.
 - O cabeçalho do relatório HTML e o resumo do terminal omitiam a contagem de `FALHA`.
 - `--help` exibia a versão fixa no código; agora lê `VERSION`.

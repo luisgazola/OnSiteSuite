@@ -25,7 +25,7 @@ assert_false 'network sem \n literal' has_literal_backslash_n "$result"
 assert_true  'network com gateway' grep -q 'Gateway: 10.0.0.1' <<<"$(jq -r .evidence.details <<<"$result")"
 unset -f ip
 
-# shellcheck disable=SC2329 # mock consultado via command -v lp
+# shellcheck disable=SC2317,SC2329 # mock consultado via command -v lp (SC2317 em ShellCheck < 0.10)
 lp() { :; }
 fake_submit() { printf 'request id is FAKE\n'; }
 ons_run_print_batch FILA 2 Marca Modelo 0 0 full "$VERSION" "$TMP" "$TMP/print.jsonl" fake_submit
