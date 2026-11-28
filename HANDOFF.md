@@ -22,7 +22,7 @@ O branch local `backup/pre-rebase` guarda o estado anterior ao rebase e pode ser
 
 ## Próximos passos
 
-1. Conferir a CI do PR #4 (job Windows valida as mudanças em PowerShell desta rodada), revisar e mesclar.
+1. Revisar e mesclar o PR #4 (CI verde nos dois jobs em `a87d834`).
 2. Após o merge, adicionar o badge de CI ao README e decidir a versão da release (2.3.0, por haver mudanças de comportamento).
 3. Adotar Pester e PSScriptAnalyzer no Windows.
 4. Homologar em hardware real: Windows, impressoras ESC/POS e USB físico.
