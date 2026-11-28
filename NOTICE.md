@@ -18,7 +18,7 @@ O OnSiteSuite não empacota bibliotecas de terceiros: usa programas já instalad
 | jq 1.7+ | Montagem e leitura de JSON (Linux) | MIT (o pacote inclui partes sob ICU e CC-BY-3.0) | Metadados do Portage (`app-misc/jq-1.8.2`) |
 | CUPS (`lp`, `lpstat`) | Opcional: filas e envio de impressão (Linux) | Apache-2.0 | Metadados do Portage (`net-print/cups-2.4.19`) |
 | util-linux (`lsblk`, `script`) | Sondagem de discos; `script` usado nos testes | Várias (GPL-2.0+, LGPL-2.1+, BSD, entre outras) | Metadados do Portage (`sys-apps/util-linux-2.42.3`) |
-| PowerShell 7 | Interpretador da linha Windows; `Add-Type` compila o adaptador WinSpool (C#) | Não verificada localmente (PowerShell não instalado nesta máquina) | — |
+| PowerShell 7 | Interpretador da linha Windows; `Add-Type` compila o adaptador WinSpool (C#) | MIT | Metadados do Portage (`app-shells/pwsh-7.6.6`) |
 | smartmontools, journalctl, iproute2 e outros utilitários do sistema | Opcionais, conforme o teste | Não verificadas | — |
 
 ## Ferramentas de desenvolvimento
