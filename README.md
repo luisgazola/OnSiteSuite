@@ -1,76 +1,52 @@
 <p align="right">
-  <strong>Português</strong> | <a href="README.en-US.md">English</a>
-</p>
-
-<h1 align="center">O N S I T E S U I T E</h1>
-
-<p align="center">
-  <strong>Diagnóstico, troubleshooting e evidências técnicas para Field Service e suporte de TI — local, offline e multiplataforma.</strong>
-  <br/>
-  <sub>Bash + jq no Linux, PowerShell 7 no Windows. Relatórios JSON, TXT e HTML sem servidor, conta ou internet.</sub>
+  <strong>Português</strong> · <a href="README.en-US.md">English</a>
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img alt="Versão 2.3.0" src="https://img.shields.io/badge/vers%C3%A3o-2.3.0-2563eb?style=flat-square"></a>
-  <a href="https://github.com/luisgazola/OnSiteSuite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/luisgazola/OnSiteSuite/ci.yml?branch=main&style=flat-square&label=CI"></a>
+  <img src="https://skillicons.dev/icons?i=bash,powershell,linux,windows,githubactions" alt="Bash, PowerShell, Linux, Windows e GitHub Actions" />
+</p>
+
+<h1 align="center">OnSiteSuite</h1>
+
+<p align="center">
+  Toolkit de diagnóstico, troubleshooting e evidências técnicas para Field Service e suporte de TI. Reúne num único fluxo a identificação do equipamento, sondagens de hardware e sistema, monitoramento USB, testes de impressão supervisionados e a geração de laudos em JSON, TXT e HTML — tudo local, offline e multiplataforma (Bash + jq no Linux, PowerShell 7 no Windows), mantendo o técnico responsável pela interpretação e pelas decisões.
+</p>
+
+<p align="center">
+  <a href="https://github.com/luisgazola/OnSiteSuite/releases"><img alt="Versão" src="https://img.shields.io/github/v/release/luisgazola/OnSiteSuite?style=flat-square&label=vers%C3%A3o&color=2563eb"></a>
+  <a href="https://github.com/luisgazola/OnSiteSuite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/luisgazola/OnSiteSuite/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square"></a>
-  <img alt="Plataformas Windows e Linux" src="https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-475569?style=flat-square">
-  <img alt="Bash 5.2+ e PowerShell 7" src="https://img.shields.io/badge/Bash%205.2%2B%20%7C%20PowerShell%207-7c3aed?style=flat-square">
+  <img alt="Bash 5.2+" src="https://img.shields.io/badge/Bash-5.2%2B-4EAA25?style=flat-square&logo=gnubash&logoColor=white">
+  <img alt="PowerShell 7" src="https://img.shields.io/badge/PowerShell-7-5391FE?style=flat-square">
   <img alt="Execução local e offline" src="https://img.shields.io/badge/execu%C3%A7%C3%A3o-local%20%7C%20offline-0891b2?style=flat-square">
 </p>
 
 <p align="center">
-  <a href="#por-que-o-onsitesuite">Por quê</a> ·
-  <a href="#início-rápido">Início rápido</a> ·
-  <a href="#o-que-o-projeto-oferece">Recursos</a> ·
-  <a href="#relatórios-e-evidências">Relatórios</a> ·
-  <a href="#arquitetura">Arquitetura</a> ·
-  <a href="#estado-e-testes">Estado e testes</a> ·
-  <a href="#desenvolvimento">Desenvolvimento</a>
+  <a href="#-começando">Começando</a> ·
+  <a href="#️-executando-os-testes">Testes</a> ·
+  <a href="#-implantação">Implantação</a> ·
+  <a href="#️-construído-com">Construído com</a> ·
+  <a href="#️-colaborando">Colaborando</a> ·
+  <a href="#-licença">Licença</a>
 </p>
 
-**O OnSiteSuite reúne num único fluxo a identificação do equipamento, sondagens de hardware e sistema, monitoramento USB, testes de impressão supervisionados e a geração de laudos — mantendo o técnico responsável pela interpretação e pelas decisões.**
+> [!NOTE]
+> **Maturidade:** a linha Linux tem suíte automatizada executada localmente e na CI. No Windows, os testes usam CIM, spooler e USB simulados; os recursos da 2.2.0 em diante ainda não foram homologados em Windows real. Impressão física e guilhotina não são consideradas homologadas por testes simulados.
 
-Nasceu da experiência prática de **Luís Fernando Gazola** com Field Service e evoluiu do FieldServiceToolkit. É um projeto pessoal, integrado ao ecossistema de iniciativas da **Excelsior Soluções em Tecnologia**, e funciona de forma independente: não exige ExcelsiorDesk, servidor, banco de dados, conta nem internet.
+## 🚀 Começando
 
-> **Maturidade:** a linha Linux tem suíte automatizada executada localmente e na CI. No Windows, os testes automatizados usam CIM, spooler e USB simulados; o uso prático da linha 2.1.0 foi relatado pelo mantenedor, e os recursos da 2.2.0 ainda não foram homologados em Windows real. Impressão física e guilhotina não são consideradas homologadas por testes simulados.
+Essas instruções permitirão que você obtenha uma cópia do projeto em operação na sua máquina local para fins de desenvolvimento e teste.
 
----
+Consulte **[Implantação](#-implantação)** para saber como levar o OnSiteSuite para os equipamentos em campo. O guia técnico completo (arquitetura, princípios, roadmap e solução de problemas) está em [`docs/GUIA.md`](docs/GUIA.md).
 
-## Por que o OnSiteSuite?
-
-| Problema | O que acontece | Como o OnSiteSuite resolve |
-| :--- | :--- | :--- |
-| Diagnóstico espalhado em comandos, utilitários e anotações | Cada técnico investiga de um jeito e o registro se perde | Catálogo único de testes (`config/tests.json`) com os mesmos IDs no Linux e no Windows |
-| "Funciona" sem evidência | Chamado encerrado sem prova do que foi verificado | Laudo JSON/TXT/HTML com estado, evidência e recomendação por teste |
-| Sondagem confundida com teste físico | Impressora listada vira "impressora OK" | Estados `OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO` e `NAO_SUPORTADO`, e limites explícitos em cada resultado |
-| Desconexões USB intermitentes | Difícil provar quando e quantas vezes o dispositivo caiu | Monitor USB por amostragem com eventos, reconexões por dispositivo e comparação entre sessões |
-| Ações físicas acidentais | Papel gasto ou guilhotina acionada sem querer | Impressão exige `--yes-print`; corte exige RAW ESC/POS, `--cut-after-each` e `--yes-cut` |
-| Ferramenta que exige servidor ou nuvem | Não funciona em campo, sem rede | Execução local; rede externa só com `--online` / `-Online` |
-
----
-
-## Início rápido
-
-### Requisitos
+### 📋 Pré-requisitos
 
 | Plataforma | Requisitos |
 | :--- | :--- |
-| **Linux** | Bash **5.2+** e `jq` **1.7+**; ferramentas de diagnóstico adicionais conforme o teste (`lsblk`, `smartctl`, `lpstat`, `journalctl`…). |
-| **Windows 10/11** | **PowerShell 7** (`pwsh.exe`); versão de referência **7.4.6**. Há lançador para CMD. |
+| <img src="https://skillicons.dev/icons?i=linux" width="16" /> **Linux** | Bash **5.2+** e `jq` **1.7+**; ferramentas adicionais conforme o teste (`lsblk`, `smartctl`, `lpstat`, `journalctl`…) |
+| <img src="https://skillicons.dev/icons?i=windows" width="16" /> **Windows 10/11** | **PowerShell 7** (`pwsh.exe`), versão de referência **7.4.6**. Há lançador para CMD |
 
-Não requer Docker, serviço web, banco de dados nem privilégios administrativos para iniciar. Algumas leituras de hardware (SMART, logs) dependem de permissões.
-
-### 1. Baixar o código
-
-```bash
-git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
-cd OnSiteSuite
-```
-
-Também é possível baixar o `.zip` ou o `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e conferir com `sha256sum -c SHA256SUMS`.
-
-### 2. Linux
+Não requer Docker, serviço web, banco de dados, conta, internet nem privilégios administrativos para iniciar. Algumas leituras de hardware (SMART, logs) dependem de permissões.
 
 Instale o `jq` com o comando da sua distribuição:
 
@@ -81,50 +57,41 @@ sudo pacman -S --needed jq                  # Arch Linux
 sudo emerge -av app-misc/jq                 # Gentoo
 ```
 
-Na pasta do projeto:
+### 🔧 Instalação
+
+Baixe o código da versão estável:
+
+```bash
+git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+cd OnSiteSuite
+```
+
+No **Linux**, dê permissão de execução e abra o menu interativo:
 
 ```bash
 chmod +x onsite.sh
-./onsite.sh                                  # menu interativo
-./onsite.sh --info                           # identificação do equipamento
-./onsite.sh --list-tests                     # catálogo de testes
-./onsite.sh --tests system,cpu,memory,storage
-./onsite.sh --all                            # todas as sondagens passivas
-./onsite.sh --tests troubleshooting --symptom "notebook lento"
-./onsite.sh --usb-monitor                    # monitor USB em outra janela
-./onsite.sh --usb-monitor --foreground       # monitor no terminal atual
+./onsite.sh
 ```
 
-No monitor USB, digite **`\q` e ENTER** para encerrar e salvar as evidências. Com GNOME Console, escolha o terminal com `--usb-terminal kgx`.
-
-### 3. Windows — PowerShell 7 e CMD
+No **Windows**, pelo PowerShell 7 (ou pelo lançador CMD):
 
 ```powershell
-pwsh --version
 .\OnSiteSuite.ps1
-.\OnSiteSuite.ps1 -InfoOnly
-.\OnSiteSuite.ps1 -ListTests
-.\OnSiteSuite.ps1 -Tests 'system,cpu,memory,storage' -NonInteractive
-.\OnSiteSuite.ps1 -UsbMonitor -UsbTerminal PowerShell
 ```
 
 ```bat
 OnSiteSuite.cmd -InfoOnly
-OnSiteSuite.cmd -UsbMonitor -UsbTerminal CMD
 ```
 
-O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite não altera políticas de execução nem pede elevação de privilégios.
+Para uma pequena demonstração, identifique o equipamento e rode as sondagens básicas:
 
-### Atalhos do menu
+```bash
+./onsite.sh --info                              # identificação do equipamento
+./onsite.sh --tests system,cpu,memory,storage   # sondagens selecionadas
+./onsite.sh --tests troubleshooting --symptom "notebook lento"
+```
 
-| Atalho | Ação |
-| :--- | :--- |
-| Números | Alternar os testes desejados |
-| `a` | Selecionar todas as sondagens passivas |
-| `r` | Executar a seleção |
-| `u` | Iniciar o monitoramento USB em outra janela |
-| `p` | Abrir o assistente de testes de impressão |
-| `q` | Sair |
+O laudo é gravado em `Reports/AAAA/MM/DD/<sessão>/` como `relatorio.json`, `relatorio.txt` e `relatorio.html`.
 
 <details>
 <summary><strong>Todas as opções da linha de comando (Linux)</strong></summary>
@@ -137,16 +104,15 @@ O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite 
 | `--interactive` | Abre a seleção no terminal |
 | `--online` | Autoriza sondagens de rede externas (ping e DNS) |
 | `--client`, `--ticket`, `--technician`, `--serial` | Dados opcionais do atendimento |
-| `--symptom TEXTO` | Fluxo guiado por sintoma, em texto natural ("notebook lento", "sem internet", "impressora", "sem som"); fluxos em `config/troubleshooting-flows.json` |
+| `--symptom TEXTO` | Fluxo guiado por sintoma ("notebook lento", "sem internet", "impressora", "sem som") |
 | `--output DIRETÓRIO` | Destino dos relatórios (padrão: `Reports/`) |
 | `--print-test FILA --yes-print` | Envia comprovantes de teste à fila CUPS |
 | `--print-count N` | 1 a 100 comprovantes (padrão: 1) |
-| `--print-brand`, `--print-model` | Marca e modelo da impressora no comprovante |
 | `--escpos-raw` | Envio RAW ESC/POS, só para impressora compatível |
 | `--cut-after-each --yes-cut` / `--cut-mode full\|partial` | Guilhotina após cada comprovante / tipo de corte |
 | `--usb-monitor` / `--foreground` | Monitor USB em outra janela / no terminal atual |
 | `--usb-terminal NOME` | `auto`, `kgx`, `gnome-terminal`, `konsole`, `xfce4-terminal` ou `xterm` |
-| `--usb-interval S` / `--usb-samples N` | Intervalo de 0.2 a 60 s / limite de amostras (0 a 100000) |
+| `--usb-interval S` / `--usb-samples N` | Intervalo de 0.2 a 60 s / limite de amostras |
 | `--usb-baseline ARQUIVO` | Compara com um `usb-resumo.json` anterior |
 | `--quiet` | Mostra apenas o caminho do relatório |
 
@@ -154,29 +120,8 @@ No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -F
 
 </details>
 
----
-
-## O que o projeto oferece
-
-| Área | Capacidades | Estado |
-| :--- | :--- | :--- |
-| **Inventário** | Sistema operacional, fabricante, modelo, número de série / Service Tag quando disponíveis, CPU, memória e armazenamento | Implementado (Linux e Windows) |
-| **Hardware e sistema** | CPU, RAM, discos, SMART opcional, bateria, rede local, drivers, áudio, monitores, logs e indicadores de segurança | Implementado; depende do que o equipamento expõe |
-| **Periféricos** | Enumeração de USB, impressoras, áudio e monitores | Implementado; enumeração não é teste físico |
-| **Monitoramento USB** | Eventos de conexão/desconexão, reconexões por dispositivo, `usb-resumo.json` e comparação com sessão anterior | Implementado; amostragem pode perder eventos breves |
-| **Troubleshooting** | 7 fluxos por sintoma (lentidão, internet, bateria, impressão, áudio, tela, disco cheio) e checklist físico supervisionado, sem reparos automáticos | Implementado (orientativo) |
-| **Impressão** | Lotes numerados de 1 a 100 comprovantes via CUPS (Linux) ou spooler (Windows); RAW ESC/POS e guilhotina opcionais | Implementado; aceite pelo spooler não confirma impressão nem corte físicos |
-| **Laudos** | JSON (`schemaVersion` 2.0), TXT e HTML com escape de conteúdo, iguais nas duas plataformas (templates em `src/templates/report/`) | Implementado |
-
-> **Limites:** identificar uma impressora não comprova impressão; listar áudio não comprova reprodução; observar uma desconexão USB não identifica o componente defeituoso. Os relatórios preservam essas distinções.
-
-Mais detalhes nas notas da [v2.1.0](docs/RELEASE_2.1.0.md), [v2.2.0](docs/RELEASE_2.2.0.md) e [v2.3.0](docs/RELEASE_2.3.0.md).
-
----
-
-## Relatórios e evidências
-
-Cada execução grava em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de `--output`.
+<details>
+<summary><strong>Relatórios e evidências gerados</strong></summary>
 
 | Arquivo | Conteúdo |
 | :--- | :--- |
@@ -184,103 +129,96 @@ Cada execução grava em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de `--
 | `relatorio.txt` | Resumo legível para anexar a um chamado |
 | `relatorio.html` | Laudo para o navegador local |
 | `usb-eventos.jsonl` | Eventos do monitor USB |
-| `usb-resumo.json` | Estatísticas por dispositivo ([`config/usb-summary.schema.json`](config/usb-summary.schema.json), `schemaVersion` 1.0) |
-| `usb-comparacao.json` | Diferenças em relação à sessão de referência ([`config/usb-comparison.schema.json`](config/usb-comparison.schema.json)) |
+| `usb-resumo.json` | Estatísticas por dispositivo |
+| `usb-comparacao.json` | Diferenças em relação à sessão de referência |
 | `comprovante-impressao.txt` | Texto dos comprovantes enviados |
 
-No Linux, a pasta da sessão recebe permissão `0700` e os arquivos `0600`. No Windows, valem as permissões herdadas da pasta de destino.
+**Privacidade:** os laudos podem conter número de série, nomes de equipamentos e dados de rede. Revise antes de compartilhar e siga a LGPD.
 
-**Privacidade:** os laudos podem conter número de série, nomes de equipamentos, dados de rede e identificadores de dispositivos. Revise antes de compartilhar e siga as regras de proteção de dados aplicáveis (LGPD).
+</details>
 
----
+## ⚙️ Executando os testes
 
-## Arquitetura
-
-**MVC adaptado ao terminal + Service Layer**, com a mesma divisão nas duas plataformas:
-
-```text
-onsite.sh | OnSiteSuite.ps1 | OnSiteSuite.cmd   entradas
-App/Bootstrap        composição das dependências
-Controllers          opções da sessão, validação da combinação e fluxo
-Views                menu, painel, perguntas e mensagens
-Services             diagnósticos, monitor USB, impressão e relatórios
-Domain               contrato de resultado, constantes e regras de validação
-Adapters             Linux (/proc, /sys, CUPS) e Windows (CIM, WinSpool)
-config/              catálogo de testes, fluxos de troubleshooting e JSON Schemas
-src/templates/report templates HTML e TXT do laudo, compartilhados
-```
-
-As regras de entrada (fila de impressão, quantidade, intervalo e amostras USB, lista de testes, sintoma) ficam em `Domain/Validation.sh` e `Domain/Validation.ps1`, como funções puras com testes próprios. Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e nas decisões em [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md).
-
----
-
-## Estado e testes
-
-| Tipo | Escopo | Onde roda |
-| :--- | :--- | :--- |
-| Unitário (Linux) | Validação, Controller, View, ReportService, paridade de catálogo e release | Local e CI |
-| Unitário (Windows, Pester 6.2.0) | Validação, Controller, ReportService e templates | CI (`windows-2022`) e local com `pwsh` no Linux |
-| Integração com dublês | CLI, relatórios, contrato JSON e JSON Schemas, monitor USB com sysfs simulado, impressão com `lp` simulado, terminal `kgx` simulado | Local e CI (Linux) |
-| Serviços Windows com dublês | CIM, spooler, USB e terminais simulados | CI (`windows-2022`) e local com `pwsh` no Linux |
-| Análise estática | ShellCheck nos scripts Linux; PSScriptAnalyzer no PowerShell | Local e CI |
-| Homologação em hardware real | Impressoras, guilhotina, USB físico, Windows real | **Não realizada** — roteiro em [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) |
+A suíte roda localmente e na CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) a cada pull request e push no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede.
 
 ```bash
-bash tests/run-linux.sh        # suíte Linux (inclui lint se o ShellCheck estiver instalado)
-bash tests/lint-linux.sh       # ShellCheck
+bash tests/run-linux.sh                          # suíte Linux completa
 ```
 
 ```powershell
-pwsh -NoProfile -File .\tests\run-windows.ps1   # Pester 6.2.0 (inclui lint se o PSScriptAnalyzer estiver instalado)
-pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
+pwsh -NoProfile -File .\tests\run-windows.ps1    # suíte Windows (Pester 6.2.0)
 ```
 
-A CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Uma tag `vX.Y.Z` publica a release pela CI ([`release.yml`](.github/workflows/release.yml)). Registros de validação por versão: [2.0.3](docs/VALIDATION_2.0.3.md), [2.1.0](docs/VALIDATION_2.1.0.md), [2.2.0](docs/VALIDATION_2.2.0.md), [2.3.0](docs/VALIDATION_2.3.0.md).
+### 🔩 Analise os testes de ponta a ponta
 
----
+Os testes de integração exercitam a CLI de ponta a ponta com dublês: geram relatórios reais, validam o contrato JSON contra os JSON Schemas, simulam o monitor USB via sysfs, a impressão via `lp` e o terminal `kgx`. Assim, garantem que o laudo entregue ao técnico tenha sempre o mesmo formato no Linux e no Windows.
 
-## Documentação
+```bash
+bash tests/contract-linux.sh          # contrato do relatório e JSON Schemas
+bash tests/catalog-parity-linux.sh    # paridade do catálogo Linux × Windows
+```
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — camadas, responsabilidades e evolução
-- [`docs/adr/`](docs/adr/0001-validacao-de-dominio-e-controller-modular.md) — decisões de arquitetura
-- [`docs/SECURITY.md`](docs/SECURITY.md) — consentimento, rede, impressão e privacidade
-- [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md) — roteiro de homologação em hardware real
-- [`docs/ROADMAP.md`](docs/ROADMAP.md) — entregue e planejado
-- [`CHANGELOG.md`](CHANGELOG.md) — histórico de versões
-- [`REPORT.md`](REPORT.md) e [`HANDOFF.md`](HANDOFF.md) — estado atual e próximos passos
+A homologação em hardware real (impressoras, guilhotina, USB físico, Windows real) segue o roteiro em [`docs/HOMOLOGACAO.md`](docs/HOMOLOGACAO.md).
 
----
+### ⌨️ E testes de estilo de codificação
 
-## Solução de problemas
+ShellCheck nos scripts Bash e PSScriptAnalyzer no PowerShell, para evitar armadilhas de quoting, variáveis não inicializadas e más práticas de script.
 
-| Sintoma | Causa provável | O que fazer |
-| :--- | :--- | :--- |
-| `Erro: jq é obrigatório` | `jq` não instalado | Instale com o comando da sua distribuição |
-| Monitor USB não abre outra janela | Sem ambiente gráfico ou terminal não instalado | Use `--usb-monitor --foreground` ou escolha `--usb-terminal` |
-| `Recusado: --print-test exige --yes-print` | Proteção contra impressão acidental | Acrescente `--yes-print` se a impressão for intencional |
-| SMART ou logs `INCONCLUSIVO` | Falta de permissão ou de `smartmontools` | Instale a ferramenta; execute com permissões autorizadas só se necessário |
-| `A seleção interativa requer terminal` | Execução sem TTY (automação) | Use `--tests` ou `--all` |
+```bash
+bash tests/lint-linux.sh                         # ShellCheck
+```
 
----
+```powershell
+pwsh -NoProfile -File .\tests\lint-windows.ps1   # PSScriptAnalyzer
+```
 
-## Desenvolvimento
+## 📦 Implantação
 
-Leia [`CONTRIBUTING.md`](CONTRIBUTING.md). Resumo: uma regra nova de entrada começa por um teste em `tests/unit-validation-linux.sh` (ou `tests/windows/Validation.Tests.ps1`); mantenha Linux e Windows em paridade de contrato; preserve os IDs de `config/tests.json` e o `schemaVersion` 2.0; use Conventional Commits. Instruções para agentes de IA em [`AGENTS.md`](AGENTS.md).
+O OnSiteSuite não tem servidor: implantar é levar a pasta do projeto até o equipamento.
 
-Não publique números de série, dados de clientes, logs sensíveis ou credenciais em issues e PRs. Vulnerabilidades: [`SECURITY.md`](SECURITY.md).
+1. Baixe o `.zip` ou `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases).
+2. Confira a integridade com `sha256sum -c SHA256SUMS`.
+3. Copie a pasta para um pendrive ou para o equipamento e execute `onsite.sh` ou `OnSiteSuite.cmd`.
 
----
+Uma tag `vX.Y.Z` publica a release automaticamente pela CI ([`release.yml`](.github/workflows/release.yml)).
 
-## Colaboradores e origem
+## 🛠️ Construído com
 
-Projeto pessoal de **Luís Fernando Gazola** ([luisgazola](https://github.com/luisgazola)), derivado do FieldServiceToolkit e parte do ecossistema de iniciativas da Excelsior Soluções em Tecnologia. Mantenedores em [`MAINTAINERS.md`](MAINTAINERS.md); titularidade e dependências em [`NOTICE.md`](NOTICE.md). Código de conduta em [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+* [Bash](https://www.gnu.org/software/bash/) + [jq](https://jqlang.github.io/jq/) - Motor e laudos na linha Linux
+* [PowerShell 7](https://learn.microsoft.com/powershell/) - Motor da linha Windows (CIM e WinSpool)
+* [Pester](https://pester.dev/) - Testes automatizados no Windows
+* [ShellCheck](https://www.shellcheck.net/) e [PSScriptAnalyzer](https://github.com/PowerShell/PSScriptAnalyzer) - Análise estática
+* [GitHub Actions](https://github.com/features/actions) - CI e publicação de releases
 
-## Licença
+Arquitetura (MVC adaptado ao terminal + Service Layer) em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) e decisões em [`docs/adr/`](docs/adr/).
 
-Código sob a [licença MIT](LICENSE). Os resultados são auxiliares ao diagnóstico e não substituem validação física, ferramentas oficiais de fabricantes nem certificação de hardware.
+## 🖇️ Colaborando
+
+Por favor, leia o [CONTRIBUTING.md](CONTRIBUTING.md) para obter detalhes sobre o nosso [código de conduta](CODE_OF_CONDUCT.md) e o processo para nos enviar pull requests. Vulnerabilidades: [SECURITY.md](SECURITY.md).
+
+## 📌 Versão
+
+Nós usamos [SemVer](https://semver.org/lang/pt-BR/) para controle de versão. Para as versões disponíveis, observe as [tags neste repositório](https://github.com/luisgazola/OnSiteSuite/tags) e o [CHANGELOG](CHANGELOG.md).
+
+## ✒️ Autores
+
+* **Luís Fernando Gazola** - *Criação e manutenção* - [luisgazola](https://github.com/luisgazola)
+
+Você também pode ver a lista de todos os [colaboradores](https://github.com/luisgazola/OnSiteSuite/graphs/contributors) que participaram deste projeto. Mantenedores em [MAINTAINERS.md](MAINTAINERS.md); origem e titularidade em [NOTICE.md](NOTICE.md).
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT - veja o arquivo [LICENSE](LICENSE) para detalhes. Os resultados são auxiliares ao diagnóstico e não substituem validação física, ferramentas oficiais de fabricantes nem certificação de hardware.
+
+## 🎁 Expressões de gratidão
+
+* Deixe uma ⭐ no repositório se ele te ajudou em campo;
+* Conte a outros técnicos sobre este projeto 📢;
+* Abra uma [issue](https://github.com/luisgazola/OnSiteSuite/issues) com o seu cenário de uso 🐛;
+* Um agradecimento publicamente 🫂.
 
 ---
 
 <p align="center">
-  <em>Medir, registrar e explicar o que foi verificado — e deixar a decisão com quem está em campo.</em>
+  ⌨️ com ❤️ por <a href="https://github.com/luisgazola">Luís Fernando Gazola</a> 😊
 </p>
