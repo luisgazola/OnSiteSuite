@@ -1,0 +1,14 @@
+# Atualizações automáticas das GitHub Actions usadas na CI e nas releases.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    labels: ["dependências"]
+    assignees: ["luisgazola"]
+    commit-message:
+      prefix: "ci(deps)"
