@@ -11,6 +11,7 @@
 - **Resumo do chamado** (`resumo-chamado.txt`), mostrado também na tela ao final: identificação, contagem por estado e pendências (`FALHA`, `ATENCAO`, `INCONCLUSIVO`, nessa ordem) com a orientação de cada uma, pronto para colar no chamado.
 - **Comparação antes/depois:** `--compare-with relatorio.json` / `-CompareWith` gera `comparacao.json` ([`config/report-comparison.schema.json`](config/report-comparison.schema.json)) e um bloco no laudo HTML/TXT e no resumo, com cada teste classificado como `melhorou`, `piorou`, `igual`, `alterado`, `novo` ou `ausente`.
 - **Histórico:** `--history` / `-History` (e tecla `h` no menu) lista os 10 laudos mais recentes; `--open-last` / `-OpenLast` abre o HTML mais recente (ou mostra o caminho sem ambiente gráfico).
+- **Pacote de campo** (`scripts/package.sh`): a release passa a publicar `OnSiteSuite-X.Y.Z.zip`/`.tar.gz` só com o necessário para executar (lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md`) e um `LEIA-ME.txt` com os comandos do dia a dia. Testes, documentação de desenvolvimento e arquivos de agentes ficam no repositório e nos arquivos *Source code* da release. Coberto por `tests/package-linux.sh`, que extrai o pacote e executa a partir dele.
 - Testes: `tests/daily-use-linux.sh` e `tests/windows/DailyUse.Tests.ps1`, além de novos casos em `Controller.Tests.ps1` e na validação de domínio.
 
 ### Corrigido

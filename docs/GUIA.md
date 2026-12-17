@@ -70,7 +70,7 @@ git clone --branch v2.4.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.gi
 cd OnSiteSuite
 ```
 
-Também é possível baixar o `.zip` ou o `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e conferir com `sha256sum -c SHA256SUMS`.
+Para uso em campo, baixe o pacote de campo (`.zip` ou `.tar.gz`) nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e confira com `sha256sum -c SHA256SUMS`. Ele traz só o necessário para executar e um `LEIA-ME.txt` com os comandos do dia a dia; testes, documentação de desenvolvimento e arquivos de agentes ficam no repositório. Gere o mesmo pacote localmente com `bash scripts/package.sh dist/`.
 
 ### 2. Linux
 

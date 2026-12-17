@@ -106,7 +106,7 @@ Os relatórios canônicos permanecem em `schemaVersion=2.0`. Os anexos analític
   contrato JSON, renderiza os templates numa única passada (`{{campo}}` com escape no HTML) e grava os arquivos.
 - O Controller Windows recebe um objeto de opções (`New-OnsWindowsSessionOptions`) e as dependências, incluindo as Views;
   `OnSiteSuite.ps1` só repassa os parâmetros informados. Decisão em [ADR 0003](adr/0003-templates-de-laudo-e-controller-windows.md).
-- Release: a tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reaproveita a CI e publica pacotes com `SHA256SUMS`.
+- Release: a tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reaproveita a CI e publica o pacote de campo (`scripts/package.sh`: só lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` e `LEIA-ME.txt`) com `SHA256SUMS`.
 
 ## Uso diário — v2.4.0
 

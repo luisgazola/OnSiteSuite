@@ -70,7 +70,7 @@ git clone --branch v2.4.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.gi
 cd OnSiteSuite
 ```
 
-You can also download the release `.zip` or `.tar.gz` from [releases](https://github.com/luisgazola/OnSiteSuite/releases) and verify it with `sha256sum -c SHA256SUMS`.
+For field use, download the field package (`.zip` or `.tar.gz`) from [releases](https://github.com/luisgazola/OnSiteSuite/releases) and verify it with `sha256sum -c SHA256SUMS`. It carries only what is needed to run plus a `LEIA-ME.txt` (in Portuguese) with the everyday commands; tests, development docs and agent files stay in the repository. Build the same package locally with `bash scripts/package.sh dist/`.
 
 ### 2. Linux
 

@@ -4,7 +4,8 @@
 
 ## Onde parou
 
-A 2.4.0 ("uso diário") está implementada e testada localmente no branch `feat/evolucao-2.4.0`, **sem commit**.
+A 2.4.0 ("uso diário") está no branch `feat/evolucao-2.4.0`, com PR [#8](https://github.com/luisgazola/OnSiteSuite/pull/8)
+aberto (main já integrado). Inclui o pacote de campo (`scripts/package.sh`, usado pela `release.yml`).
 Resumo em `CHANGELOG.md` (seção 2.4.0), decisão em `docs/adr/0004-uso-diario-perfis-preferencias-e-comparacao.md`
 e validação em `docs/VALIDATION_2.4.0.md`.
 
@@ -22,8 +23,9 @@ Os testes isolam as preferências locais com `ONS_CONFIG_HOME`.
 
 ## Próximos passos
 
-1. Commitar a 2.4.0, abrir o PR e conferir a CI (`ubuntu-24.04` e `windows-2022`).
+1. Conferir a CI do PR #8 (`ubuntu-24.04` e `windows-2022`) e fazer o merge.
 2. Usar o menu novo num Windows real (perfis, `D`, `H`, sintoma) e registrar em `docs/VALIDATION_2.4.0.md`.
 3. Executar o roteiro de [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
-4. Depois do merge, `scripts/release.sh 2.4.0` (só com autorização explícita).
+4. Depois do merge, `scripts/release.sh 2.4.0` (só com autorização explícita) e conferir que os assets da release são
+   o pacote de campo (sem `tests/`, `docs/`, `AGENTS.md`).
 5. Apagar o branch local `backup/pre-rebase`, que não é mais necessário.

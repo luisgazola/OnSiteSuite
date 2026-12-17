@@ -183,11 +183,13 @@ pwsh -NoProfile -File .\tests\lint-windows.ps1   # PSScriptAnalyzer
 
 O OnSiteSuite não tem servidor: implantar é levar a pasta do projeto até o equipamento.
 
-1. Baixe o `.zip` ou `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases).
+1. Baixe o pacote de campo `OnSiteSuite-X.Y.Z.zip` (ou `.tar.gz`) nas [releases](https://github.com/luisgazola/OnSiteSuite/releases).
 2. Confira a integridade com `sha256sum -c SHA256SUMS`.
-3. Copie a pasta para um pendrive ou para o equipamento e execute `onsite.sh` ou `OnSiteSuite.cmd`.
+3. Copie a pasta para um pendrive ou para o equipamento e execute `onsite.sh` ou `OnSiteSuite.cmd`. O `LEIA-ME.txt` do pacote resume os comandos do dia a dia.
 
-Uma tag `vX.Y.Z` publica a release automaticamente pela CI ([`release.yml`](.github/workflows/release.yml)).
+O pacote de campo leva só o necessário para executar: lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` e `LEIA-ME.txt`. Testes, documentação de desenvolvimento e arquivos de agentes (`AGENTS.md`, `CLAUDE.md`…) ficam de fora; o código-fonte completo continua nos arquivos *Source code* da release e no `git clone`.
+
+Para gerar o mesmo pacote localmente: `bash scripts/package.sh dist/`. Uma tag `vX.Y.Z` publica a release automaticamente pela CI ([`release.yml`](.github/workflows/release.yml)).
 
 ## 🛠️ Construído com
 

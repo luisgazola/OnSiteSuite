@@ -11,6 +11,7 @@ A lista completa está no [CHANGELOG](../CHANGELOG.md); a decisão está no [ADR
 - **Resumo do chamado:** `resumo-chamado.txt` e a tela final listam as pendências com a orientação de cada uma.
 - **Antes/depois do reparo:** `--compare-with relatorio.json` / `-CompareWith` gera `comparacao.json` e um bloco no laudo.
 - **Histórico:** `--history` / `-History` e `--open-last` / `-OpenLast`.
+- **Pacote de campo:** o `.zip`/`.tar.gz` da release traz só o necessário para executar e um `LEIA-ME.txt`; testes, docs de desenvolvimento e arquivos de agentes ficam no repositório.
 
 ## Exemplo de atendimento
 

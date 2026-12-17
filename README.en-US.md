@@ -183,11 +183,13 @@ pwsh -NoProfile -File .\tests\lint-windows.ps1   # PSScriptAnalyzer
 
 OnSiteSuite has no server: deploying means taking the project folder to the equipment.
 
-1. Download the version's `.zip` or `.tar.gz` from [releases](https://github.com/luisgazola/OnSiteSuite/releases).
+1. Download the field package `OnSiteSuite-X.Y.Z.zip` (or `.tar.gz`) from [releases](https://github.com/luisgazola/OnSiteSuite/releases).
 2. Check integrity with `sha256sum -c SHA256SUMS`.
-3. Copy the folder to a USB drive or the equipment and run `onsite.sh` or `OnSiteSuite.cmd`.
+3. Copy the folder to a USB drive or the equipment and run `onsite.sh` or `OnSiteSuite.cmd`. The package's `LEIA-ME.txt` (in Portuguese) summarizes the everyday commands.
 
-A `vX.Y.Z` tag publishes the release automatically through CI ([`release.yml`](.github/workflows/release.yml)).
+The field package carries only what is needed to run: launchers, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` and `LEIA-ME.txt`. Tests, development docs and agent files (`AGENTS.md`, `CLAUDE.md`…) are left out; the full source code remains in the release's *Source code* archives and in `git clone`.
+
+To build the same package locally: `bash scripts/package.sh dist/`. A `vX.Y.Z` tag publishes the release automatically through CI ([`release.yml`](.github/workflows/release.yml)).
 
 ## 🛠️ Built with
 
