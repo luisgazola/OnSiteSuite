@@ -1,6 +1,6 @@
 # Relatório — OnSiteSuite
 
-**Data:** 16/12/2026 · **Versão:** 2.4.0 (branch `feat/evolucao-2.4.0`, PR [#8](https://github.com/luisgazola/OnSiteSuite/pull/8) aberto)
+**Data:** 16/12/2026 · **Versão:** 2.4.0 (publicada: PR [#8](https://github.com/luisgazola/OnSiteSuite/pull/8) no `main` em `6ad8894`, tag `v2.4.0`, [release](https://github.com/luisgazola/OnSiteSuite/releases/tag/v2.4.0))
 
 ## Estado
 
@@ -27,14 +27,15 @@
 | `tests/lint-linux.sh` (ShellCheck 0.11.0) | Local | Verde |
 | `tests/run-windows.ps1` (Pester 6.2.0, 151 testes) | Local (PowerShell 7.6.6 no Linux) | Verde |
 | `tests/lint-windows.ps1` (PSScriptAnalyzer 1.25.0) | Local | Verde |
-| CI | PR #8 | Em execução no envio |
+| CI | PR #8 e tag `v2.4.0` (`ubuntu-24.04`, `windows-2022`) | Verde |
+| Release publicada | Assets baixados: `SHA256SUMS` confere; sem `tests/`, `docs/`, `AGENTS.md`/`CLAUDE.md`; `onsite.sh --profile rapido` roda do `.tar.gz` extraído | OK |
 | Homologação em hardware real | — | Pendente |
 
 ## Pendências e riscos
 
 | # | Item |
 | :--- | :--- |
-| 1 | CI do PR #8 ainda não concluída; release da CI com o pacote de campo só será exercida na tag `v2.4.0` |
+| 1 | Pacote de campo ainda não usado num Windows real (só `-ListProfiles` via PowerShell no Linux) |
 | 2 | Menu Windows testado só com `Read-Host` dublê; falta uso num console Windows real |
 | 3 | Sem homologação em hardware real (Windows de usuário, impressoras, guilhotina, USB físico) |
 | 4 | `NAO_SUPORTADO` tem gravidade 0 na comparação: `INCONCLUSIVO` → `NAO_SUPORTADO` aparece como `melhorou` (ADR 0004) |

@@ -4,8 +4,9 @@
 
 ## Onde parou
 
-A 2.4.0 ("uso diário") está no branch `feat/evolucao-2.4.0`, com PR [#8](https://github.com/luisgazola/OnSiteSuite/pull/8)
-aberto (main já integrado). Inclui o pacote de campo (`scripts/package.sh`, usado pela `release.yml`).
+A 2.4.0 ("uso diário") está publicada: PR [#8](https://github.com/luisgazola/OnSiteSuite/pull/8) mesclado no `main`
+(`6ad8894`), tag `v2.4.0` e [release](https://github.com/luisgazola/OnSiteSuite/releases/tag/v2.4.0) com o pacote de
+campo enxuto (`scripts/package.sh`).
 Resumo em `CHANGELOG.md` (seção 2.4.0), decisão em `docs/adr/0004-uso-diario-perfis-preferencias-e-comparacao.md`
 e validação em `docs/VALIDATION_2.4.0.md`.
 
@@ -13,7 +14,7 @@ e validação em `docs/VALIDATION_2.4.0.md`.
 
 ```bash
 cd ~/Projetos/OnSiteSuite
-git switch feat/evolucao-2.4.0
+git switch main && git pull --ff-only
 bash tests/run-linux.sh
 pwsh -NoProfile -File tests/run-windows.ps1
 ```
@@ -23,9 +24,6 @@ Os testes isolam as preferências locais com `ONS_CONFIG_HOME`.
 
 ## Próximos passos
 
-1. Conferir a CI do PR #8 (`ubuntu-24.04` e `windows-2022`) e fazer o merge.
-2. Usar o menu novo num Windows real (perfis, `D`, `H`, sintoma) e registrar em `docs/VALIDATION_2.4.0.md`.
-3. Executar o roteiro de [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
-4. Depois do merge, `scripts/release.sh 2.4.0` (só com autorização explícita) e conferir que os assets da release são
-   o pacote de campo (sem `tests/`, `docs/`, `AGENTS.md`).
-5. Apagar o branch local `backup/pre-rebase`, que não é mais necessário.
+1. Usar o pacote de campo e o menu novo num Windows real (perfis, `D`, `H`, sintoma) e registrar em `docs/VALIDATION_2.4.0.md`.
+2. Executar o roteiro de [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
+3. Apagar os branches `feat/evolucao-2.4.0` e o branch local `backup/pre-rebase`, que não é mais necessário.
