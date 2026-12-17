@@ -8,11 +8,30 @@
     .\OnSiteSuite.ps1 -ListTests
 .EXAMPLE
     .\OnSiteSuite.ps1 -Tests system,cpu,memory,storage,battery,usb -Ticket CH12345
+.EXAMPLE
+    .\OnSiteSuite.ps1 -TestProfile notebook -Ticket CH12345 -NonInteractive
+.EXAMPLE
+    .\OnSiteSuite.ps1 -TestProfile notebook -CompareWith .\Reports\2026\12\16\CH12345-101500-ab12cd\relatorio.json
+.EXAMPLE
+    .\OnSiteSuite.ps1 -History
+.PARAMETER TestProfile
+    Perfil de atendimento de config/profiles.json (rapido, notebook, pdv, rede, entrega). Use -ListProfiles.
+.PARAMETER CompareWith
+    relatorio.json anterior para comparar antes/depois do reparo (gera comparacao.json).
+.PARAMETER History
+    Lista os últimos laudos da pasta de saída.
+.PARAMETER OpenLast
+    Abre o laudo HTML mais recente.
 #>
 [CmdletBinding()]
 param(
  [string]$Tests = '',
  [switch]$All,
+ [string]$TestProfile = '',
+ [switch]$ListProfiles,
+ [switch]$History,
+ [switch]$OpenLast,
+ [string]$CompareWith = '',
  [switch]$ListTests,
  [switch]$InfoOnly,
  [switch]$ShowInfo,

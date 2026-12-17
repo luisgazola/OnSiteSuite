@@ -73,3 +73,12 @@ ons_launch_usb_terminal() {
  rm -rf -- "$launch_dir"
  printf 'Monitor USB confirmado via %s. Encerre na nova janela com \q + ENTER.\n' "$terminal"
 }
+
+# Abre um arquivo no aplicativo padrão da sessão gráfica (xdg-open). Retorna 1 sem sessão
+# gráfica ou sem xdg-open; o chamador mostra o caminho para o técnico abrir.
+ons_open_document() {
+  local file="$1"
+  [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]] || return 1
+  command -v xdg-open >/dev/null 2>&1 || return 1
+  xdg-open "$file" >/dev/null 2>&1
+}

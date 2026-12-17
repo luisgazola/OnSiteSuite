@@ -40,7 +40,8 @@ make_result FALHA 'falhou' 'x' '' > "$TMP/results.jsonl"
 fixture='{"sistemaOperacional":"T","numeroSerie":"N","serviceTag":"N","marca":"M","modelo":"M","tipo":"Desktop","processador":"P","memoria":"1","armazenamento":"1"}'
 folder="$(ons_write_reports "$TMP/reports" "$VERSION" "$fixture" '' '' '' '' 0 "$TMP/results.jsonl")"
 assert_true 'HTML mostra falhas' grep -q 'Falhas: 1' "$folder/relatorio.html"
-assert_true 'terminal mostra falhas' grep -q 'falhas=1' <<<"$(ons_report_saved "$folder/relatorio.json" "$folder")"
+assert_true 'terminal mostra falhas' grep -q 'Falhas 1' <<<"$(ons_report_saved "$folder")"
+assert_true 'terminal lista a pendência' grep -qF -- '- [FALHA] Sistema: falhou' <<<"$(ons_report_saved "$folder")"
 
 # 3. Ajuda usa a versão do arquivo VERSION, não um literal.
 assert_true 'ajuda com versão corrente' grep -q "OnSiteSuite $VERSION" <<<"$("$ROOT/onsite.sh" --help)"

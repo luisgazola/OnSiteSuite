@@ -198,6 +198,39 @@
           "type": "string"
         }
       }
+    },
+    "perfil": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$",
+      "description": "Perfil de atendimento usado (config/profiles.json); ausente quando a seleção foi manual."
+    },
+    "comparacao": {
+      "type": "object",
+      "description": "Resumo da comparação com um laudo anterior; detalhes em comparacao.json.",
+      "required": [
+        "arquivo",
+        "referencia",
+        "summary"
+      ],
+      "properties": {
+        "arquivo": {
+          "const": "comparacao.json"
+        },
+        "referencia": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "required": [
+            "melhorou",
+            "piorou",
+            "igual",
+            "alterado",
+            "novo",
+            "ausente"
+          ]
+        }
+      }
     }
   }
 }

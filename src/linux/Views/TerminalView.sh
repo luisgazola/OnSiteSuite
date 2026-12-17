@@ -10,6 +10,8 @@ Uso: ./onsite.sh [opções]
   --info                       Exibe identificação do equipamento e sai
   --show-info                  Mostra o painel também em execução não interativa
   --tests system,cpu,storage   Seleciona testes específicos
+  --profile ID                 Usa um perfil pronto (rapido, notebook, pdv, rede, entrega)
+  --list-profiles              Lista os perfis de config/profiles.json
   --all                        Executa todas as sondagens passivas (exceto checklist)
   --interactive                Abre seleção de testes no terminal
   --online                     Autoriza sondagens de rede externas
@@ -20,6 +22,9 @@ Uso: ./onsite.sh [opções]
   --symptom TEXTO              Guia por sintoma (ex.: "notebook lento", "sem internet", impressora;
                                lista completa em config/troubleshooting-flows.json)
   --output DIRETORIO           Destino dos relatórios
+  --compare-with ARQUIVO       Compara com um relatorio.json anterior (antes/depois do reparo)
+  --history                    Lista os últimos laudos da pasta de saída
+  --open-last                  Abre o laudo HTML mais recente
   --print-test NOME_DA_FILA    Envia página de teste CUPS, somente com --yes-print
   --print-count N              1, 3, 5 ou número de 1 a 100 (padrão: 1)
   --print-brand MARCA          Marca da impressora (opcional)
@@ -41,13 +46,15 @@ Sem opções, abre seleção se houver terminal; em automação executa conjunto
 Nenhuma elevação ou reparo automático. Rede externa exige --online.
 HELP
 }
-# Saída em $4 (array associativo): [action]=tests|usb|print e [tests]=ids separados por vírgula.
+# Saída em $4 (array associativo): [action]=tests|usb|print|details|history, [tests]=ids
+# separados por vírgula (a seleção atual, em toda ação) e [profile]=perfil aplicado ('' se a
+# seleção foi alterada à mão). $5 = config/profiles.json (opcional), $6 = perfil atual.
 # Retorna 10 quando o técnico sai (q) ou a entrada termina.
 ons_select_tests() {
- local current="$1" version="$2" catalog="$3" id title answer mark i
+ local current="$1" version="$2" catalog="$3" profiles="${5:-}" profile="${6:-}" id title answer mark i picked=
  local -n _ons_choice="$4"
  # shellcheck disable=SC2154 # chaves de array associativo via nameref (ShellCheck lê como índice)
- _ons_choice=([action]='' [tests]='')
+ _ons_choice=([action]='' [tests]='' [profile]='')
  local -a ids initial
  local -A chosen=() titles=()
  # Uma leitura do catálogo por menu (antes: um processo jq por item a cada redesenho).
@@ -56,35 +63,126 @@ ons_select_tests() {
  IFS=',' read -r -a initial <<<"$current"
  for id in "${initial[@]}"; do chosen["$id"]=1; done
  while :; do
-   printf '\n--- MENU DE TESTES | OnSiteSuite v%s ---\n' "$version"
+   printf '\n--- MENU DE TESTES | OnSiteSuite v%s%s ---\n' "$version" "${profile:+ | perfil: $profile}"
    for i in "${!ids[@]}"; do
       id="${ids[$i]}"; [[ "${chosen[$id]:-}" == 1 ]] && mark='x' || mark=' '
       printf '%2d. [%s] %s\n' "$((i+1))" "$mark" "${titles[$id]}"
    done
-   printf 'a=Todos passivos | r=Executar | u=Monitor USB (nova janela) | p=Imprimir recibos | q=Sair\n'
+   printf 'f=Perfis | a=Todos passivos | d=Dados do atendimento | r=Executar | h=Histórico\n'
+   printf 'u=Monitor USB (nova janela) | p=Imprimir recibos | q=Sair\n'
    read -r -p 'Escolha: ' answer || return 10
    case "$answer" in
-     u|U) _ons_choice[action]=usb; return 0 ;;
-     p|P) _ons_choice[action]=print; return 0 ;;
-     r|R) _ons_choice[action]=tests
-           for id in "${ids[@]}"; do
-             if [[ "${chosen[$id]:-}" == 1 ]]; then _ons_choice[tests]+="${_ons_choice[tests]:+,}$id"; fi
-           done
-           return 0 ;;
+     u|U) _ons_choice[action]=usb ;;
+     p|P) _ons_choice[action]=print ;;
+     d|D) _ons_choice[action]=details ;;
+     h|H) _ons_choice[action]=history ;;
+     r|R) _ons_choice[action]=tests ;;
      q|Q) return 10 ;;
-     a|A) while IFS= read -r id; do chosen["$id"]=1; done < <(jq -r '.tests[] | select(.kind == "read-only") | .id' "$catalog") ;;
+     f|F) if [[ -n "$profiles" ]] && ons_prompt_profile "$profiles" picked; then
+            chosen=(); profile="$picked"
+            IFS=',' read -r -a initial <<<"$(ons_profile_tests "$profiles" "$profile")"
+            for id in "${initial[@]}"; do chosen["$id"]=1; done
+          fi
+          continue ;;
+     a|A) profile=''
+          while IFS= read -r id; do chosen["$id"]=1; done < <(jq -r '.tests[] | select(.kind == "read-only") | .id' "$catalog")
+          continue ;;
      *) if [[ "$answer" =~ ^[0-9]+$ ]] && ((10#$answer >= 1 && 10#$answer <= ${#ids[@]})); then
-          id="${ids[$((10#$answer-1))]}"
+          id="${ids[$((10#$answer-1))]}"; profile=''
           if [[ "${chosen[$id]:-}" == 1 ]]; then unset 'chosen[$id]'; else chosen["$id"]=1; fi
-        else printf 'Opção inválida.\n'; fi ;;
+        else printf 'Opção inválida.\n'; fi
+        continue ;;
    esac
+   for id in "${ids[@]}"; do
+     if [[ "${chosen[$id]:-}" == 1 ]]; then _ons_choice[tests]+="${_ons_choice[tests]:+,}$id"; fi
+   done
+   _ons_choice[profile]="$profile"
+   return 0
  done
 }
+
+# Lista os perfis e devolve o id escolhido em $2 (nameref). Retorna 1 se cancelado.
+ons_prompt_profile() {
+ local profiles="$1" id title tests description answer i
+ local -n _ons_profile="$2"
+ local -a ids=()
+ printf '\nPerfis de atendimento:\n'
+ while IFS=$'\t' read -r id title tests description; do
+   ids+=("$id"); printf '%2d. %-26s %s\n' "${#ids[@]}" "$title" "$description"
+ done < <(ons_profile_list "$profiles")
+ read -r -p 'Perfil (número; ENTER = voltar): ' answer || return 1
+ if [[ "$answer" =~ ^[0-9]+$ ]] && ((10#$answer >= 1 && 10#$answer <= ${#ids[@]})); then
+   i=$((10#$answer - 1)); _ons_profile="${ids[$i]}"; return 0
+ fi
+ [[ -z "$answer" ]] || printf 'Perfil inválido.\n'
+ return 1
+}
+
+# Pergunta cliente, chamado, técnico e serial. ENTER mantém o valor atual; "-" apaga.
+# $1 = nameref de entrada e saída com [client] [ticket] [technician] [serial]; ao final
+# [save_technician]=1 se o técnico pediu para salvar o nome como padrão. Retorna 1 no fim da entrada.
+ons_prompt_session_details() {
+ local -n _ons_details="$1"
+ local key label answer previous_technician="${_ons_details[technician]:-}"
+ local -a keys=(client ticket technician serial) labels=('Cliente' 'Chamado/OS' 'Técnico' 'Serial informado')
+ printf '\nDados do atendimento (ENTER mantém; "-" apaga):\n'
+ for key in 0 1 2 3; do
+   label="${labels[$key]}"; key="${keys[$key]}"
+   while :; do
+     read -r -p "$label [${_ons_details[$key]:-}]: " answer || return 1
+     [[ -z "$answer" ]] && break
+     [[ "$answer" == - ]] && answer=''
+     if ons_is_valid_session_text "$answer"; then _ons_details[$key]="$answer"; break; fi
+     printf 'Texto inválido (até %d caracteres, sem caracteres de controle).\n' "$ONS_SESSION_TEXT_MAX"
+   done
+ done
+ # shellcheck disable=SC2154 # chave de array associativo via nameref (lida como índice)
+ _ons_details[save_technician]=0
+ if [[ -n "${_ons_details[technician]}" && "${_ons_details[technician]}" != "$previous_technician" ]]; then
+   read -r -p 'Salvar este técnico como padrão neste computador? [s/N]: ' answer || return 1
+   [[ "$answer" =~ ^[sS]$ ]] && _ons_details[save_technician]=1
+ fi
+ return 0
+}
+
+# Lista os sintomas de config/troubleshooting-flows.json e devolve a chave em $2 (nameref).
+# Aceita número ou texto livre; ENTER devolve vazio (o teste fica INCONCLUSIVO).
+ons_prompt_symptom() {
+ local flows="$1" key answer
+ local -n _ons_symptom="$2"
+ local -a keys=()
+ printf '\nSintoma relatado pelo cliente:\n'
+ while IFS= read -r key; do keys+=("$key"); printf '%2d. %s\n' "${#keys[@]}" "${key//_/ }"; done < <(jq -r 'keys[]' "$flows")
+ read -r -p 'Sintoma (número ou texto; ENTER = pular): ' answer || return 1
+ if [[ "$answer" =~ ^[0-9]+$ ]] && ((10#$answer >= 1 && 10#$answer <= ${#keys[@]})); then
+   _ons_symptom="${keys[$((10#$answer - 1))]}"
+ else
+   _ons_symptom="$answer"
+ fi
+}
+
+ons_show_session_details() {
+ printf '\nAtendimento: cliente=%s | chamado=%s | técnico=%s\n' "${1:--}" "${2:--}" "${3:--}"
+}
+
+# Mostra a saída de ons_history_list (TSV) vinda do stdin.
+ons_show_history() {
+ local output="$1" created ticket client ok attention failures folder count=0
+ while IFS=$'\t' read -r created ticket client ok attention failures folder; do
+   count=$((count + 1))
+   ((count == 1)) && printf '\nÚltimos laudos em %s:\n' "$output"
+   printf '%2d. %s | chamado: %s | cliente: %s | OK %s · Atenção %s · Falhas %s\n    %s\n' \
+     "$count" "$created" "${ticket:--}" "${client:--}" "$ok" "$attention" "$failures" "$folder"
+ done
+ ((count)) || printf 'Nenhum laudo encontrado em %s.\n' "$output"
+}
+
 ons_progress() { printf '[%s] %s...\n' "$1" "$2"; }
 ons_report_saved() {
- local json="$1" folder="$2"
- jq -r '"\nResumo: \(.summary.total) testes; OK=\(.summary.ok); atenção=\(.summary.atencao); falhas=\(.summary.falha); inconclusivos=\(.summary.inconclusivo); não suportados=\(.summary.naoSuportado)"' "$json"
- printf 'Relatórios gerados em:\n%s\n' "$folder"
+ local folder="$1"
+ printf '\n'
+ cat -- "$folder/resumo-chamado.txt"
+ printf '\nRelatórios gerados em:\n%s\n' "$folder"
 }
 
 # View interativa: mantém perguntas fora dos serviços de impressão.

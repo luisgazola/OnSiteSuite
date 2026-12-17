@@ -62,3 +62,14 @@ ons_normalize_symptom() {
     *) printf '%s' "$value" ;;
   esac
 }
+
+# Perfil de atendimento (config/profiles.json): minúsculas, dígitos e "_", começando por letra.
+ONS_PROFILE_ID_REGEX='^[a-z][a-z0-9_]{0,31}$'
+ons_is_valid_profile_id() { [[ "${1:-}" =~ $ONS_PROFILE_ID_REGEX ]]; }
+
+# Dados do atendimento (cliente, chamado, técnico, serial): até 200 caracteres, sem controle.
+ONS_SESSION_TEXT_MAX=200
+ons_is_valid_session_text() {
+  local value="${1-}"
+  ((${#value} <= ONS_SESSION_TEXT_MAX)) && [[ ! "$value" =~ [[:cntrl:]] ]]
+}
