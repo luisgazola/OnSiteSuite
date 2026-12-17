@@ -14,6 +14,9 @@ bash tests/run-linux.sh              # suíte Linux completa (sem rede, impress�
 bash tests/unit-validation-linux.sh  # regras de validação
 bash tests/controller-linux.sh       # parsing e combinação de opções
 bash tests/view-linux.sh             # menu e assistente de impressão
+bash tests/daily-use-linux.sh        # perfis, preferências, resumo, histórico e comparação
+bash tests/package-linux.sh          # pacote de campo (exige zip/unzip)
+bash scripts/package.sh dist/        # gera o pacote de campo localmente
 bash tests/lint-linux.sh             # ShellCheck (exige shellcheck instalado)
 ```
 
@@ -33,4 +36,7 @@ pwsh -NoProfile -File tests/lint-windows.ps1  # PSScriptAnalyzer 1.25.0
 - Evidência multilinha usa `$'\n'` ou `printf`, nunca `"\n"` entre aspas duplas.
 - Adapters não imprimem menus; Views não coletam hardware; Services não leem stdin.
 - Nunca imprimir de verdade nem acionar guilhotina em testes: use os mocks de `lp`/`kgx`.
+- Preferências locais: testes que passam pelo `ConfigService` usam `ONS_CONFIG_HOME` temporário (o `run-linux.sh` já exporta um); nunca leia nem grave a configuração real de quem roda os testes.
+- Perfis são dados (`config/profiles.json`): um perfil novo não exige código, mas os testes conferem que todo ID existe no catálogo.
 - Releases: `scripts/release.sh X.Y.Z` cria a tag localmente; `--push` envia a tag e a CI (`release.yml`) publica. Só com pedido explícito.
+- Pacote de campo: `scripts/package.sh DIR` gera o `.zip`/`.tar.gz` da release a partir da lista `ONS_PACKAGE_PATHS` (só o necessário para executar) mais `scripts/package/LEIA-ME.txt`. Arquivo novo necessário em execução fora de `src/` ou `config/` precisa entrar nessa lista; `tests/package-linux.sh` roda o pacote extraído.

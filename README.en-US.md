@@ -62,7 +62,7 @@ sudo emerge -av app-misc/jq                 # Gentoo
 Download the stable version:
 
 ```bash
-git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+git clone --branch v2.4.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
@@ -89,6 +89,8 @@ For a quick demo, identify the equipment and run the basic probes:
 ./onsite.sh --info                              # equipment identification
 ./onsite.sh --tests system,cpu,memory,storage   # selected probes
 ./onsite.sh --tests troubleshooting --symptom "notebook lento"
+./onsite.sh --profile notebook --ticket CH-123   # ready-made profile (see --list-profiles)
+./onsite.sh --history                           # latest reports
 ```
 
 The report is saved to `Reports/YYYY/MM/DD/<session>/` as `relatorio.json`, `relatorio.txt` and `relatorio.html`.
@@ -114,6 +116,9 @@ The report is saved to `Reports/YYYY/MM/DD/<session>/` as `relatorio.json`, `rel
 | `--usb-terminal NAME` | `auto`, `kgx`, `gnome-terminal`, `konsole`, `xfce4-terminal` or `xterm` |
 | `--usb-interval S` / `--usb-samples N` | Interval from 0.2 to 60 s / sample limit |
 | `--usb-baseline FILE` | Compares with a previous `usb-resumo.json` |
+| `--profile ID` / `--list-profiles` | Uses a profile from `config/profiles.json` / lists the profiles |
+| `--compare-with FILE` | Compares with a previous `relatorio.json` and writes `comparacao.json` |
+| `--history` / `--open-last` | Lists the latest reports / opens the most recent HTML |
 | `--quiet` | Prints only the report path |
 
 On Windows, the equivalent parameters are in `Get-Help .\OnSiteSuite.ps1 -Full`.
@@ -132,6 +137,8 @@ On Windows, the equivalent parameters are in `Get-Help .\OnSiteSuite.ps1 -Full`.
 | `usb-resumo.json` | Per-device statistics |
 | `usb-comparacao.json` | Differences from the reference session |
 | `comprovante-impressao.txt` | Text of the receipts sent |
+| `resumo-chamado.txt` | Short text to paste into the ticket, with pending items and guidance for each |
+| `comparacao.json` | With `--compare-with`: change of each test relative to the previous report ([`config/report-comparison.schema.json`](config/report-comparison.schema.json)) |
 
 **Privacy:** reports may contain serial numbers, equipment names and network data. Review them before sharing and follow applicable data-protection rules.
 
@@ -176,11 +183,13 @@ pwsh -NoProfile -File .\tests\lint-windows.ps1   # PSScriptAnalyzer
 
 OnSiteSuite has no server: deploying means taking the project folder to the equipment.
 
-1. Download the version's `.zip` or `.tar.gz` from [releases](https://github.com/luisgazola/OnSiteSuite/releases).
+1. Download the field package `OnSiteSuite-X.Y.Z.zip` (or `.tar.gz`) from [releases](https://github.com/luisgazola/OnSiteSuite/releases).
 2. Check integrity with `sha256sum -c SHA256SUMS`.
-3. Copy the folder to a USB drive or the equipment and run `onsite.sh` or `OnSiteSuite.cmd`.
+3. Copy the folder to a USB drive or the equipment and run `onsite.sh` or `OnSiteSuite.cmd`. The package's `LEIA-ME.txt` (in Portuguese) summarizes the everyday commands.
 
-A `vX.Y.Z` tag publishes the release automatically through CI ([`release.yml`](.github/workflows/release.yml)).
+The field package carries only what is needed to run: launchers, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` and `LEIA-ME.txt`. Tests, development docs and agent files (`AGENTS.md`, `CLAUDE.md`…) are left out; the full source code remains in the release's *Source code* archives and in `git clone`.
+
+To build the same package locally: `bash scripts/package.sh dist/`. A `vX.Y.Z` tag publishes the release automatically through CI ([`release.yml`](.github/workflows/release.yml)).
 
 ## 🛠️ Built with
 

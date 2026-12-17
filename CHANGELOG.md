@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.4.0 — Uso diário: perfis, atendimento no menu, resumo do chamado e antes/depois (16/12/2026)
+
+### Adicionado
+
+- **Perfis de atendimento** em `config/profiles.json`: `rapido`, `notebook`, `pdv`, `rede` e `entrega`. No menu, tecla `f`; na CLI, `--profile ID` / `-TestProfile ID` e `--list-profiles` / `-ListProfiles`. O perfil usado fica registrado no laudo (`perfil`).
+- **Dados do atendimento pelo menu** (tecla `d`): cliente, chamado, técnico e serial, com ENTER para manter e `-` para apagar.
+- **Técnico padrão salvo neste computador** (opcional, perguntado no menu): `~/.config/onsitesuite/config.json` no Linux e `%APPDATA%\OnSiteSuite\config.json` no Windows (ou `ONS_CONFIG_HOME`). Também aceita a chave `output` (pasta padrão dos laudos). A CLI sempre prevalece.
+- **Sintoma pelo menu:** ao executar o fluxo de troubleshooting sem `--symptom`, o menu lista os 7 sintomas para escolher por número ou texto.
+- **Resumo do chamado** (`resumo-chamado.txt`), mostrado também na tela ao final: identificação, contagem por estado e pendências (`FALHA`, `ATENCAO`, `INCONCLUSIVO`, nessa ordem) com a orientação de cada uma, pronto para colar no chamado.
+- **Comparação antes/depois:** `--compare-with relatorio.json` / `-CompareWith` gera `comparacao.json` ([`config/report-comparison.schema.json`](config/report-comparison.schema.json)) e um bloco no laudo HTML/TXT e no resumo, com cada teste classificado como `melhorou`, `piorou`, `igual`, `alterado`, `novo` ou `ausente`.
+- **Histórico:** `--history` / `-History` (e tecla `h` no menu) lista os 10 laudos mais recentes; `--open-last` / `-OpenLast` abre o HTML mais recente (ou mostra o caminho sem ambiente gráfico).
+- **Pacote de campo** (`scripts/package.sh`): a release passa a publicar `OnSiteSuite-X.Y.Z.zip`/`.tar.gz` só com o necessário para executar (lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md`) e um `LEIA-ME.txt` com os comandos do dia a dia. Testes, documentação de desenvolvimento e arquivos de agentes ficam no repositório e nos arquivos *Source code* da release. Coberto por `tests/package-linux.sh`, que extrai o pacote e executa a partir dele.
+- Testes: `tests/daily-use-linux.sh` e `tests/windows/DailyUse.Tests.ps1`, além de novos casos em `Controller.Tests.ps1` e na validação de domínio.
+
+### Corrigido
+
+- Selecionar "Fluxo guiado por sintoma" pelo menu sempre resultava em `INCONCLUSIVO`, porque o sintoma só podia ser informado por `--symptom`.
+- Linux: dois laudos gravados no mesmo segundo pelo mesmo processo usavam a mesma pasta; agora a pasta recebe sufixo `-2`, `-3`...
+- Menu sem nenhum teste marcado: o Linux falhava com "Lista de testes inválida" e o Windows lançava erro; agora o menu avisa e continua aberto.
+
+### Alterado
+
+- Tela final: em vez de só contar estados, mostra o resumo do chamado com as pendências.
+- Windows: o menu devolve os testes na ordem do catálogo (como no Linux) e parte da seleção atual.
+- Validação de cliente, chamado, técnico e serial: até 200 caracteres e sem caracteres de controle, nas duas plataformas ([ADR 0004](docs/adr/0004-uso-diario-perfis-preferencias-e-comparacao.md)).
+- `relatorio.json` ganha os campos opcionais `perfil` e `comparacao`; o `schemaVersion` continua 2.0.
+
+### Mudanças de comportamento
+
+- `--profile` não pode ser combinado com `--tests` nem com `--all`.
+- Sem `--technician` / `--output`, valem as preferências locais quando existirem.
+
 ## 2.3.0 — Qualidade, paridade entre plataformas e release automatizada (28/11/2026)
 
 ### Adicionado

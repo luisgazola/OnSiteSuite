@@ -62,7 +62,7 @@ sudo emerge -av app-misc/jq                 # Gentoo
 Baixe o código da versão estável:
 
 ```bash
-git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+git clone --branch v2.4.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
@@ -89,6 +89,8 @@ Para uma pequena demonstração, identifique o equipamento e rode as sondagens b
 ./onsite.sh --info                              # identificação do equipamento
 ./onsite.sh --tests system,cpu,memory,storage   # sondagens selecionadas
 ./onsite.sh --tests troubleshooting --symptom "notebook lento"
+./onsite.sh --profile notebook --ticket CH-123   # perfil pronto (veja --list-profiles)
+./onsite.sh --history                           # últimos laudos
 ```
 
 O laudo é gravado em `Reports/AAAA/MM/DD/<sessão>/` como `relatorio.json`, `relatorio.txt` e `relatorio.html`.
@@ -114,6 +116,9 @@ O laudo é gravado em `Reports/AAAA/MM/DD/<sessão>/` como `relatorio.json`, `re
 | `--usb-terminal NOME` | `auto`, `kgx`, `gnome-terminal`, `konsole`, `xfce4-terminal` ou `xterm` |
 | `--usb-interval S` / `--usb-samples N` | Intervalo de 0.2 a 60 s / limite de amostras |
 | `--usb-baseline ARQUIVO` | Compara com um `usb-resumo.json` anterior |
+| `--profile ID` / `--list-profiles` | Usa um perfil de `config/profiles.json` / lista os perfis |
+| `--compare-with ARQUIVO` | Compara com um `relatorio.json` anterior e gera `comparacao.json` |
+| `--history` / `--open-last` | Lista os últimos laudos / abre o HTML mais recente |
 | `--quiet` | Mostra apenas o caminho do relatório |
 
 No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -Full`.
@@ -132,6 +137,8 @@ No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -F
 | `usb-resumo.json` | Estatísticas por dispositivo |
 | `usb-comparacao.json` | Diferenças em relação à sessão de referência |
 | `comprovante-impressao.txt` | Texto dos comprovantes enviados |
+| `resumo-chamado.txt` | Texto curto para colar no chamado, com as pendências e a orientação de cada uma |
+| `comparacao.json` | Com `--compare-with`: mudança de cada teste em relação ao laudo anterior ([`config/report-comparison.schema.json`](config/report-comparison.schema.json)) |
 
 **Privacidade:** os laudos podem conter número de série, nomes de equipamentos e dados de rede. Revise antes de compartilhar e siga a LGPD.
 
@@ -176,11 +183,13 @@ pwsh -NoProfile -File .\tests\lint-windows.ps1   # PSScriptAnalyzer
 
 O OnSiteSuite não tem servidor: implantar é levar a pasta do projeto até o equipamento.
 
-1. Baixe o `.zip` ou `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases).
+1. Baixe o pacote de campo `OnSiteSuite-X.Y.Z.zip` (ou `.tar.gz`) nas [releases](https://github.com/luisgazola/OnSiteSuite/releases).
 2. Confira a integridade com `sha256sum -c SHA256SUMS`.
-3. Copie a pasta para um pendrive ou para o equipamento e execute `onsite.sh` ou `OnSiteSuite.cmd`.
+3. Copie a pasta para um pendrive ou para o equipamento e execute `onsite.sh` ou `OnSiteSuite.cmd`. O `LEIA-ME.txt` do pacote resume os comandos do dia a dia.
 
-Uma tag `vX.Y.Z` publica a release automaticamente pela CI ([`release.yml`](.github/workflows/release.yml)).
+O pacote de campo leva só o necessário para executar: lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` e `LEIA-ME.txt`. Testes, documentação de desenvolvimento e arquivos de agentes (`AGENTS.md`, `CLAUDE.md`…) ficam de fora; o código-fonte completo continua nos arquivos *Source code* da release e no `git clone`.
+
+Para gerar o mesmo pacote localmente: `bash scripts/package.sh dist/`. Uma tag `vX.Y.Z` publica a release automaticamente pela CI ([`release.yml`](.github/workflows/release.yml)).
 
 ## 🛠️ Construído com
 

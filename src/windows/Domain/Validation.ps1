@@ -32,3 +32,11 @@ function ConvertTo-OnsSymptomKey([string]$Symptom) {
     default { return $key }
   }
 }
+
+# Perfil de atendimento (config/profiles.json): minúsculas, dígitos e "_", começando por letra.
+function Test-OnsProfileId([string]$Id) { return $Id -cmatch '^[a-z][a-z0-9_]{0,31}$' }
+
+# Dados do atendimento (cliente, chamado, técnico, serial): até 200 caracteres, sem controle.
+function Test-OnsSessionText([string]$Text) {
+  return ($Text.Length -le 200 -and $Text -notmatch '\p{Cc}')
+}

@@ -1,0 +1,65 @@
+OnSiteSuite @VERSION@ - pacote de campo
+=======================================
+
+Diagnóstico de equipamentos, troubleshooting e laudos (HTML, TXT e JSON),
+local e offline. Os resultados auxiliam o técnico: não substituem validação
+física nem ferramentas oficiais dos fabricantes.
+
+Basta copiar esta pasta (pendrive ou equipamento) e executar. Nada é
+instalado e nada sai da máquina sem a opção --online.
+
+
+LINUX - requer Bash 5.2+ e jq 1.7+
+----------------------------------
+  ./onsite.sh                         menu interativo
+  ./onsite.sh --profile notebook      perfil pronto (lista: --list-profiles)
+  ./onsite.sh --info                  identificação do equipamento
+  ./onsite.sh --history               últimos laudos
+  ./onsite.sh --open-last             abre o laudo mais recente
+  ./onsite.sh --help                  todas as opções
+
+  "Permissão negada"?  chmod +x onsite.sh
+  Sem jq?  sudo apt install jq  |  sudo dnf install jq  |  sudo pacman -S jq
+
+
+WINDOWS 10/11 - requer PowerShell 7 (pwsh.exe)
+----------------------------------------------
+  OnSiteSuite.cmd                         menu interativo
+  OnSiteSuite.cmd -TestProfile notebook   perfil pronto (lista: -ListProfiles)
+  OnSiteSuite.cmd -InfoOnly               identificação do equipamento
+  OnSiteSuite.cmd -History                últimos laudos
+  OnSiteSuite.cmd -OpenLast               abre o laudo mais recente
+  Get-Help .\OnSiteSuite.ps1 -Full        todas as opções (no PowerShell 7)
+
+
+MENU
+----
+  f = perfis          a = todos os testes passivos   d = dados do atendimento
+  r = executar        h = histórico                  q = sair
+  u = monitor USB     p = imprimir recibos de teste
+
+
+LAUDOS
+------
+  Ficam em Reports/AAAA/MM/DD/<sessão>/
+    relatorio.html       abrir no navegador
+    resumo-chamado.txt   texto pronto para colar no chamado
+    relatorio.txt        resumo legível
+    relatorio.json       registro estruturado
+
+  Antes/depois do reparo: rode de novo apontando para o laudo anterior
+    Linux:   ./onsite.sh --profile notebook --compare-with Reports/.../relatorio.json
+    Windows: OnSiteSuite.cmd -TestProfile notebook -CompareWith Reports\...\relatorio.json
+
+
+CUIDADOS
+--------
+  * Impressão de teste só com --yes-print (-YesPrint) e guilhotina só com
+    --yes-cut (-YesCut).
+  * Os laudos podem conter número de série, nomes de equipamentos e dados de
+    rede: revise antes de compartilhar (LGPD).
+
+
+Documentação completa, código-fonte e suporte:
+  https://github.com/luisgazola/OnSiteSuite
+Licença MIT (arquivo LICENSE). Origem e titularidade: NOTICE.md.

@@ -9,6 +9,7 @@ function Get-OnsWindowsDefaultOptions {
     UsbMonitor = $false; UsbMonitorWorker = $false; UsbTerminal = 'Auto'; UsbInterval = [double]1; UsbSamples = 0; UsbBaseline = ''
     PrintQueue = ''; PrintCount = 1; PrintBrand = (Get-OnsNotIdentified); PrintModel = (Get-OnsNotIdentified)
     EscPosRaw = $false; CutAfterEach = $false; CutMode = 'full'; YesPrint = $false; YesCut = $false
+    TestProfile = ''; ListProfiles = $false; History = $false; OpenLast = $false; CompareWith = ''
   }
 }
 
@@ -47,27 +48,92 @@ function Invoke-OnsWindowsUsbMode([object]$Options, [hashtable]$Dependencies) {
   & $Dependencies.UsbWindow $Options.RootPath $Options.Output $Options.UsbInterval $Options.UsbSamples $Options.UsbTerminal $Options.UsbBaseline
 }
 
+# Técnico e pasta de saída vêm das preferências locais quando não foram informados.
+function Set-OnsWindowsLocalDefaults([object]$Options) {
+  if (-not $Options.Technician) { $Options.Technician = Get-OnsConfigValue 'technician' }
+  if (-not $Options.Output) { $Options.Output = Get-OnsConfigValue 'output' }
+}
+
+function Get-OnsWindowsOutputRoot([object]$Options) {
+  if ($Options.Output) { return $Options.Output }
+  return (Join-Path $Options.RootPath 'Reports')
+}
+
+# Perfil, dados do atendimento e laudo de referência.
+function Assert-OnsWindowsSessionOptions([object]$Options, [object[]]$Profiles) {
+  foreach ($name in 'Client', 'Ticket', 'Technician', 'Serial') {
+    if (-not (Test-OnsSessionText ([string]$Options.$name))) { throw "Valor inválido em -${name}: até 200 caracteres, sem caracteres de controle." }
+  }
+  if ($Options.TestProfile) {
+    if (-not (Test-OnsProfileId $Options.TestProfile)) { throw 'Perfil inválido (use -ListProfiles).' }
+    if ($null -eq (Get-OnsProfileTests -Profiles $Profiles -Id $Options.TestProfile)) { throw "Perfil desconhecido: $($Options.TestProfile) (use -ListProfiles)." }
+    if ($Options.Tests -or $Options.All) { throw 'Use -TestProfile sem -Tests ou -All.' }
+  }
+  if (-not $Options.CompareWith) { return }
+  if (-not (Test-Path -LiteralPath $Options.CompareWith -PathType Leaf)) { throw "Laudo de referência não encontrado: $($Options.CompareWith)" }
+  if ($null -eq (Read-OnsReportReference $Options.CompareWith)) { throw "Laudo de referência inválido (esperado relatorio.json do OnSiteSuite 2.x): $($Options.CompareWith)" }
+  $Options.CompareWith = (Resolve-Path -LiteralPath $Options.CompareWith).ProviderPath
+}
+
+# -History e -OpenLast: consultas à pasta de saída, sem diagnóstico.
+function Invoke-OnsWindowsHistoryMode([object]$Options, [hashtable]$Dependencies) {
+  $output = Get-OnsWindowsOutputRoot $Options
+  if ($Options.History) { & $Dependencies.ShowHistory $output @(Get-OnsReportHistory -Output $output); return }
+  $latest = @(Get-OnsReportHistory -Output $output -Limit 1)
+  if ($latest.Count -eq 0) { throw "Nenhum laudo encontrado em $output." }
+  $page = Join-Path $latest[0].Folder 'relatorio.html'
+  if (& $Dependencies.OpenFile $page) { & $Dependencies.Notify "Abrindo: $page" } else { & $Dependencies.Notify "Laudo mais recente: $page" }
+}
+
+# Dados do atendimento pelo menu; salva o técnico padrão quando pedido.
+function Update-OnsWindowsSessionDetails([object]$Options, [hashtable]$Dependencies) {
+  $details = & $Dependencies.SessionDetails $Options
+  $Options.Client = $details.Client; $Options.Ticket = $details.Ticket
+  $Options.Technician = $details.Technician; $Options.Serial = $details.Serial
+  if (-not $details.SaveTechnician) { return }
+  try {
+    Set-OnsConfigValue 'technician' $details.Technician
+    & $Dependencies.Notify "Técnico padrão salvo em $(Get-OnsConfigFile)."
+  } catch {
+    & $Dependencies.Notify "Não foi possível salvar o técnico padrão: $($_.Exception.Message)"
+  }
+}
+
 # Menu interativo. Retorna $true para seguir com a execução, $false quando não há laudo a gerar.
 function Resolve-OnsWindowsInteractiveSelection([object]$Options, [object[]]$Catalog, [string]$Version, [hashtable]$Dependencies) {
-  $selection = & $Dependencies.SelectTests $Catalog $Version
-  if ($selection.Cancelled) { return $false }
-  switch ($selection.Action) {
-    'usb' {
+  $profiles = @(Get-OnsProfiles -RootPath $Options.RootPath)
+  while ($true) {
+    & $Dependencies.ShowSessionDetails $Options
+    $selection = & $Dependencies.SelectTests $Catalog $Version $profiles $Options.Tests $Options.TestProfile
+    if ($selection.Cancelled) { return $false }
+    $Options.Tests = [string](Get-OnsMember $selection 'Tests')
+    $Options.TestProfile = [string](Get-OnsMember $selection 'Profile')
+    $action = [string](Get-OnsMember $selection 'Action')
+    if ($action -eq 'details') { Update-OnsWindowsSessionDetails $Options $Dependencies; continue }
+    if ($action -eq 'history') {
+      $output = Get-OnsWindowsOutputRoot $Options
+      & $Dependencies.ShowHistory $output @(Get-OnsReportHistory -Output $output)
+      continue
+    }
+    if ($action -eq 'usb') {
       & $Dependencies.UsbWindow $Options.RootPath $Options.Output $Options.UsbInterval $Options.UsbSamples $Options.UsbTerminal $Options.UsbBaseline
       return $false
     }
-    'print' {
+    if ($action -eq 'print') {
       $chosen = & $Dependencies.PrintOptions
       if ($chosen.Cancelled) { return $false }
       $Options.PrintQueue = $chosen.Queue; $Options.PrintCount = $chosen.Count
       $Options.PrintBrand = $chosen.Brand; $Options.PrintModel = $chosen.Model
       $Options.EscPosRaw = $chosen.Raw; $Options.CutAfterEach = $chosen.Cut; $Options.YesCut = $chosen.Cut; $Options.YesPrint = $true
-      $Options.Tests = 'printer'
+      $Options.Tests = 'printer'; $Options.TestProfile = ''
+      return $true
     }
-    default { $Options.Tests = $selection.Tests }
+    if ([string]::IsNullOrWhiteSpace($Options.Tests)) { & $Dependencies.Notify 'Nenhum teste selecionado.'; continue }
+    if ((",$($Options.Tests)," -like '*,troubleshooting,*') -and -not $Options.Symptom) {
+      $Options.Symptom = [string](& $Dependencies.Symptom $Options.RootPath)
+    }
+    return $true
   }
-  if ([string]::IsNullOrWhiteSpace($Options.Tests)) { throw 'Nenhum teste selecionado.' }
-  return $true
 }
 
 # Executa diagnósticos, impressão opcional e grava os laudos.
@@ -89,6 +155,7 @@ function Invoke-OnsWindowsDiagnosticSession([object]$Options, [object[]]$Catalog
   $session = [pscustomobject]@{
     RootPath = $Options.RootPath; Output = $Options.Output; Version = $Version; Equipment = $Equipment
     Client = $Options.Client; Ticket = $Options.Ticket; Technician = $Options.Technician; Serial = $Options.Serial; Online = $Options.Online
+    Profile = $Options.TestProfile; CompareWith = $Options.CompareWith
   }
   $report = & $Dependencies.Report $session $results
   if ($Options.PrintQueue -and $receipt) {
@@ -99,12 +166,18 @@ function Invoke-OnsWindowsDiagnosticSession([object]$Options, [object[]]$Catalog
 
 function Start-OnsWindows {
   param([object]$Options, [hashtable]$Dependencies)
+  Set-OnsWindowsLocalDefaults $Options
   Assert-OnsWindowsUsbOptions $Options
   Assert-OnsWindowsPrintOptions $Options
   if ($Options.UsbMonitor) { Invoke-OnsWindowsUsbMode $Options $Dependencies; return }
 
   $catalog = @(Get-OnsCatalog -RootPath $Options.RootPath)
   if ($Options.ListTests) { & $Dependencies.ShowCatalog $catalog; return }
+  $profiles = @(Get-OnsProfiles -RootPath $Options.RootPath)
+  if ($Options.ListProfiles) { & $Dependencies.ShowProfiles $profiles; return }
+  if ($Options.History -or $Options.OpenLast) { Invoke-OnsWindowsHistoryMode $Options $Dependencies; return }
+  Assert-OnsWindowsSessionOptions $Options $profiles
+  if ($Options.TestProfile) { $Options.Tests = Get-OnsProfileTests -Profiles $profiles -Id $Options.TestProfile }
   $version = (Get-Content -LiteralPath (Join-Path $Options.RootPath 'VERSION') -Raw).Trim()
   $noSelection = [string]::IsNullOrWhiteSpace($Options.Tests) -and -not $Options.All
   $equipment = & $Dependencies.Equipment

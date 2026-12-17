@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="../CHANGELOG.md"><img alt="Versão 2.3.0" src="https://img.shields.io/badge/vers%C3%A3o-2.3.0-2563eb?style=flat-square"></a>
+  <a href="../CHANGELOG.md"><img alt="Versão 2.4.0" src="https://img.shields.io/badge/vers%C3%A3o-2.4.0-2563eb?style=flat-square"></a>
   <a href="https://github.com/luisgazola/OnSiteSuite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/luisgazola/OnSiteSuite/ci.yml?branch=main&style=flat-square&label=CI"></a>
   <a href="../LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-16a34a?style=flat-square"></a>
   <img alt="Plataformas Windows e Linux" src="https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-475569?style=flat-square">
@@ -33,7 +33,7 @@
 
 Nasceu da experiência prática de **Luís Fernando Gazola** com Field Service e evoluiu do FieldServiceToolkit. É um projeto pessoal, integrado ao ecossistema de iniciativas da **Excelsior Soluções em Tecnologia**, e funciona de forma independente: não exige ExcelsiorDesk, servidor, banco de dados, conta nem internet.
 
-> **Maturidade:** a linha Linux tem suíte automatizada executada localmente e na CI. No Windows, os testes automatizados usam CIM, spooler e USB simulados; o uso prático da linha 2.1.0 foi relatado pelo mantenedor, e os recursos da 2.2.0 ainda não foram homologados em Windows real. Impressão física e guilhotina não são consideradas homologadas por testes simulados.
+> **Maturidade:** a linha Linux tem suíte automatizada executada localmente e na CI. No Windows, os testes automatizados usam CIM, spooler e USB simulados; o uso prático da linha 2.1.0 foi relatado pelo mantenedor, e os recursos da 2.2.0 em diante ainda não foram homologados em Windows real. Impressão física e guilhotina não são consideradas homologadas por testes simulados.
 
 ---
 
@@ -46,6 +46,8 @@ Nasceu da experiência prática de **Luís Fernando Gazola** com Field Service e
 | Sondagem confundida com teste físico | Impressora listada vira "impressora OK" | Estados `OK`, `ATENCAO`, `FALHA`, `INCONCLUSIVO` e `NAO_SUPORTADO`, e limites explícitos em cada resultado |
 | Desconexões USB intermitentes | Difícil provar quando e quantas vezes o dispositivo caiu | Monitor USB por amostragem com eventos, reconexões por dispositivo e comparação entre sessões |
 | Ações físicas acidentais | Papel gasto ou guilhotina acionada sem querer | Impressão exige `--yes-print`; corte exige RAW ESC/POS, `--cut-after-each` e `--yes-cut` |
+| Mesmo tipo de atendimento todo dia | Marcar teste por teste a cada chamado | Perfis prontos (`rapido`, `notebook`, `pdv`, `rede`, `entrega`) no menu ou com `--profile` |
+| "Resolveu?" sem prova | Difícil mostrar o que mudou depois do reparo | `--compare-with` compara o laudo de antes com o de depois, teste a teste |
 | Ferramenta que exige servidor ou nuvem | Não funciona em campo, sem rede | Execução local; rede externa só com `--online` / `-Online` |
 
 ---
@@ -64,11 +66,11 @@ Não requer Docker, serviço web, banco de dados nem privilégios administrativo
 ### 1. Baixar o código
 
 ```bash
-git clone --branch v2.3.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
+git clone --branch v2.4.0 --depth 1 https://github.com/luisgazola/OnSiteSuite.git
 cd OnSiteSuite
 ```
 
-Também é possível baixar o `.zip` ou o `.tar.gz` da versão nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e conferir com `sha256sum -c SHA256SUMS`.
+Para uso em campo, baixe o pacote de campo (`.zip` ou `.tar.gz`) nas [releases](https://github.com/luisgazola/OnSiteSuite/releases) e confira com `sha256sum -c SHA256SUMS`. Ele traz só o necessário para executar e um `LEIA-ME.txt` com os comandos do dia a dia; testes, documentação de desenvolvimento e arquivos de agentes ficam no repositório. Gere o mesmo pacote localmente com `bash scripts/package.sh dist/`.
 
 ### 2. Linux
 
@@ -90,6 +92,10 @@ chmod +x onsite.sh
 ./onsite.sh --list-tests                     # catálogo de testes
 ./onsite.sh --tests system,cpu,memory,storage
 ./onsite.sh --all                            # todas as sondagens passivas
+./onsite.sh --profile notebook --ticket CH-123  # perfil pronto (veja --list-profiles)
+./onsite.sh --profile notebook --compare-with Reports/AAAA/MM/DD/<sessão>/relatorio.json   # antes/depois
+./onsite.sh --history                        # últimos laudos
+./onsite.sh --open-last                      # abre o laudo HTML mais recente
 ./onsite.sh --tests troubleshooting --symptom "notebook lento"
 ./onsite.sh --usb-monitor                    # monitor USB em outra janela
 ./onsite.sh --usb-monitor --foreground       # monitor no terminal atual
@@ -105,6 +111,9 @@ pwsh --version
 .\OnSiteSuite.ps1 -InfoOnly
 .\OnSiteSuite.ps1 -ListTests
 .\OnSiteSuite.ps1 -Tests 'system,cpu,memory,storage' -NonInteractive
+.\OnSiteSuite.ps1 -TestProfile notebook -Ticket CH-123 -NonInteractive
+.\OnSiteSuite.ps1 -TestProfile notebook -CompareWith .\Reports\AAAA\MM\DD\<sessão>\relatorio.json
+.\OnSiteSuite.ps1 -History
 .\OnSiteSuite.ps1 -UsbMonitor -UsbTerminal PowerShell
 ```
 
@@ -120,8 +129,11 @@ O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite 
 | Atalho | Ação |
 | :--- | :--- |
 | Números | Alternar os testes desejados |
+| `f` | Escolher um perfil de atendimento |
 | `a` | Selecionar todas as sondagens passivas |
-| `r` | Executar a seleção |
+| `d` | Informar cliente, chamado, técnico e serial (ENTER mantém, `-` apaga) |
+| `r` | Executar a seleção (com o fluxo por sintoma marcado, o menu pergunta o sintoma) |
+| `h` | Ver os últimos laudos |
 | `u` | Iniciar o monitoramento USB em outra janela |
 | `p` | Abrir o assistente de testes de impressão |
 | `q` | Sair |
@@ -134,6 +146,9 @@ O CMD é só um lançador: o motor continua sendo o PowerShell 7. O OnSiteSuite 
 | `--list-tests` | Lista os códigos de testes |
 | `--info` / `--show-info` | Mostra a identificação do equipamento e sai / mostra também em execução não interativa |
 | `--tests a,b,c` / `--all` | Seleciona testes / todas as sondagens passivas |
+| `--profile ID` / `--list-profiles` | Usa um perfil de `config/profiles.json` / lista os perfis |
+| `--compare-with ARQUIVO` | Compara com um `relatorio.json` anterior e gera `comparacao.json` |
+| `--history` / `--open-last` | Lista os últimos laudos / abre o HTML mais recente |
 | `--interactive` | Abre a seleção no terminal |
 | `--online` | Autoriza sondagens de rede externas (ping e DNS) |
 | `--client`, `--ticket`, `--technician`, `--serial` | Dados opcionais do atendimento |
@@ -166,11 +181,12 @@ No Windows, os parâmetros equivalentes estão em `Get-Help .\OnSiteSuite.ps1 -F
 | **Monitoramento USB** | Eventos de conexão/desconexão, reconexões por dispositivo, `usb-resumo.json` e comparação com sessão anterior | Implementado; amostragem pode perder eventos breves |
 | **Troubleshooting** | 7 fluxos por sintoma (lentidão, internet, bateria, impressão, áudio, tela, disco cheio) e checklist físico supervisionado, sem reparos automáticos | Implementado (orientativo) |
 | **Impressão** | Lotes numerados de 1 a 100 comprovantes via CUPS (Linux) ou spooler (Windows); RAW ESC/POS e guilhotina opcionais | Implementado; aceite pelo spooler não confirma impressão nem corte físicos |
+| **Uso diário** | Perfis de atendimento, dados do atendimento pelo menu, técnico padrão salvo, resumo do chamado com pendências, histórico e comparação antes/depois | Implementado (Linux e Windows) |
 | **Laudos** | JSON (`schemaVersion` 2.0), TXT e HTML com escape de conteúdo, iguais nas duas plataformas (templates em `src/templates/report/`) | Implementado |
 
 > **Limites:** identificar uma impressora não comprova impressão; listar áudio não comprova reprodução; observar uma desconexão USB não identifica o componente defeituoso. Os relatórios preservam essas distinções.
 
-Mais detalhes nas notas da [v2.1.0](RELEASE_2.1.0.md), [v2.2.0](RELEASE_2.2.0.md) e [v2.3.0](RELEASE_2.3.0.md).
+Mais detalhes nas notas da [v2.1.0](RELEASE_2.1.0.md), [v2.2.0](RELEASE_2.2.0.md), [v2.3.0](RELEASE_2.3.0.md) e [v2.4.0](RELEASE_2.4.0.md).
 
 ---
 
@@ -183,12 +199,16 @@ Cada execução grava em `Reports/AAAA/MM/DD/<sessão>/` ou no diretório de `--
 | `relatorio.json` | Registro estruturado ([`config/report.schema.json`](../config/report.schema.json), `schemaVersion` 2.0) |
 | `relatorio.txt` | Resumo legível para anexar a um chamado |
 | `relatorio.html` | Laudo para o navegador local |
+| `resumo-chamado.txt` | Texto curto para colar no chamado: contagem por estado e pendências com orientação (também mostrado na tela) |
+| `comparacao.json` | Com `--compare-with`: mudança de cada teste em relação ao laudo anterior ([`config/report-comparison.schema.json`](../config/report-comparison.schema.json)) |
 | `usb-eventos.jsonl` | Eventos do monitor USB |
 | `usb-resumo.json` | Estatísticas por dispositivo ([`config/usb-summary.schema.json`](../config/usb-summary.schema.json), `schemaVersion` 1.0) |
 | `usb-comparacao.json` | Diferenças em relação à sessão de referência ([`config/usb-comparison.schema.json`](../config/usb-comparison.schema.json)) |
 | `comprovante-impressao.txt` | Texto dos comprovantes enviados |
 
 No Linux, a pasta da sessão recebe permissão `0700` e os arquivos `0600`. No Windows, valem as permissões herdadas da pasta de destino.
+
+**Preferências locais (opcional):** ao informar o técnico pelo menu, o OnSiteSuite pergunta se deve salvá-lo como padrão. O arquivo fica fora do projeto — `~/.config/onsitesuite/config.json` no Linux e `%APPDATA%\OnSiteSuite\config.json` no Windows (ou na pasta de `ONS_CONFIG_HOME`) — e aceita só `technician` e `output` (pasta padrão dos laudos). Opções da linha de comando sempre prevalecem.
 
 **Privacidade:** os laudos podem conter número de série, nomes de equipamentos, dados de rede e identificadores de dispositivos. Revise antes de compartilhar e siga as regras de proteção de dados aplicáveis (LGPD).
 
@@ -206,7 +226,7 @@ Views                menu, painel, perguntas e mensagens
 Services             diagnósticos, monitor USB, impressão e relatórios
 Domain               contrato de resultado, constantes e regras de validação
 Adapters             Linux (/proc, /sys, CUPS) e Windows (CIM, WinSpool)
-config/              catálogo de testes, fluxos de troubleshooting e JSON Schemas
+config/              catálogo de testes, perfis, fluxos de troubleshooting e JSON Schemas
 src/templates/report templates HTML e TXT do laudo, compartilhados
 ```
 
@@ -235,7 +255,7 @@ pwsh -NoProfile -File .\tests\run-windows.ps1   # Pester 6.2.0 (inclui lint se o
 pwsh -NoProfile -File .\tests\lint-windows.ps1  # PSScriptAnalyzer
 ```
 
-A CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Uma tag `vX.Y.Z` publica a release pela CI ([`release.yml`](../.github/workflows/release.yml)). Registros de validação por versão: [2.0.3](VALIDATION_2.0.3.md), [2.1.0](VALIDATION_2.1.0.md), [2.2.0](VALIDATION_2.2.0.md), [2.3.0](VALIDATION_2.3.0.md).
+A CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) roda em pull requests e em pushes no `main`. Nenhum teste automatizado imprime de verdade, aciona guilhotina ou acessa a rede. Uma tag `vX.Y.Z` publica a release pela CI ([`release.yml`](../.github/workflows/release.yml)). Registros de validação por versão: [2.0.3](VALIDATION_2.0.3.md), [2.1.0](VALIDATION_2.1.0.md), [2.2.0](VALIDATION_2.2.0.md), [2.3.0](VALIDATION_2.3.0.md), [2.4.0](VALIDATION_2.4.0.md).
 
 ---
 

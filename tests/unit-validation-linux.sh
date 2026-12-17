@@ -85,4 +85,21 @@ assert_true  'resposta s'              ons_is_valid_checklist_answer s
 assert_true  'resposta na'             ons_is_valid_checklist_answer na
 assert_false 'resposta sim'            ons_is_valid_checklist_answer sim
 
+# Perfis de atendimento: id minúsculo, começa por letra, até 32 caracteres.
+assert_true  'perfil simples'          ons_is_valid_profile_id rapido
+assert_true  'perfil com sublinhado'   ons_is_valid_profile_id pdv_termica
+assert_false 'perfil vazio'            ons_is_valid_profile_id ''
+assert_false 'perfil maiúsculo'        ons_is_valid_profile_id Notebook
+assert_false 'perfil com espaço'       ons_is_valid_profile_id 'meu perfil'
+assert_false 'perfil começa por dígito' ons_is_valid_profile_id 1rapido
+assert_false 'perfil longo'            ons_is_valid_profile_id "$(printf 'a%.0s' {1..33})"
+
+# Dados do atendimento: texto livre de até 200 caracteres, sem caracteres de controle.
+assert_true  'texto vazio'             ons_is_valid_session_text ''
+assert_true  'texto com acento'        ons_is_valid_session_text 'Padaria São João & Cia'
+assert_true  'texto com 200'           ons_is_valid_session_text "$(printf 'x%.0s' {1..200})"
+assert_false 'texto com 201'           ons_is_valid_session_text "$(printf 'x%.0s' {1..201})"
+assert_false 'texto com quebra'        ons_is_valid_session_text $'linha\noutra'
+assert_false 'texto com escape ANSI'   ons_is_valid_session_text $'\e[31mvermelho'
+
 assert_finish 'validações de domínio'

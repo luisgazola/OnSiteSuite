@@ -9,3 +9,27 @@
 .DS_Store
 *.swp
 .vscode/
+
+# Preferências locais do técnico, se alguém apontar ONS_CONFIG_HOME para dentro do projeto
+/.onsitesuite/
+/config/config.json
+/config/*.local.json
+
+# Saídas de --compare-with / laudos copiados para a raiz por engano
+/relatorio.json
+/comparacao.json
+/resumo-chamado.txt
+
+# Resultados de testes e artefatos de release locais
+/TestResults/
+*.junit.xml
+/dist/
+*.tar.gz
+*.zip
+SHA256SUMS
+
+# Editores e sistema
+.idea/
+*~
+*.bak
+Thumbs.db

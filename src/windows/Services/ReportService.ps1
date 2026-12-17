@@ -79,8 +79,27 @@ function Get-OnsReportPageFields([System.Collections.IDictionary]$Payload) {
   return $fields
 }
 
+# Bloco "Comparação com laudo anterior" ('html' ou 'text'); vazio sem comparação.
+function ConvertTo-OnsComparisonBlock([string]$RootPath, [System.Collections.IDictionary]$Comparison, [ValidateSet('html', 'text')][string]$Mode) {
+  if ($null -eq $Comparison) { return '' }
+  $extension = if ($Mode -eq 'html') { 'html' } else { 'txt' }
+  $rowTemplate = Get-OnsReportTemplate $RootPath "comparacao-linha.$extension"
+  $rows = foreach ($test in $Comparison.tests) {
+    $fields = @{
+      title = $test.title; change = $test.change
+      before = if ($null -eq $test.before) { '—' } else { $test.before }
+      after = if ($null -eq $test.after) { '—' } else { $test.after }
+    }
+    ConvertTo-OnsTemplateText -Template $rowTemplate -Fields $fields -Mode $Mode
+  }
+  $fields = @{referencia = $Comparison.reference.createdAt}
+  foreach ($key in $Comparison.summary.Keys) { $fields[$key] = $Comparison.summary[$key] }
+  return ConvertTo-OnsTemplateText -Template (Get-OnsReportTemplate $RootPath "comparacao.$extension") -Fields $fields -Mode $Mode -Raw @{linhas = (@($rows) -join "`n")}
+}
+
 # Renderiza o laudo em 'html' ou 'text'.
-function ConvertTo-OnsReportDocument([string]$RootPath, [System.Collections.IDictionary]$Payload, [ValidateSet('html', 'text')][string]$Mode) {
+function ConvertTo-OnsReportDocument {
+  param([string]$RootPath, [System.Collections.IDictionary]$Payload, [ValidateSet('html', 'text')][string]$Mode, [System.Collections.IDictionary]$Comparison = $null)
   $extension = if ($Mode -eq 'html') { 'html' } else { 'txt' }
   $sectionTemplate = Get-OnsReportTemplate $RootPath "secao.$extension"
   $sections = foreach ($test in $Payload.tests) {
@@ -91,16 +110,51 @@ function ConvertTo-OnsReportDocument([string]$RootPath, [System.Collections.IDic
     ConvertTo-OnsTemplateText -Template $sectionTemplate -Fields $fields -Mode $Mode
   }
   $page = Get-OnsReportTemplate $RootPath "relatorio.$extension"
-  return ConvertTo-OnsTemplateText -Template $page -Fields (Get-OnsReportPageFields $Payload) -Mode $Mode -Raw @{secoes = (@($sections) -join "`n")}
+  $raw = @{secoes = (@($sections) -join "`n"); comparacao = (ConvertTo-OnsComparisonBlock $RootPath $Comparison $Mode)}
+  return ConvertTo-OnsTemplateText -Template $page -Fields (Get-OnsReportPageFields $Payload) -Mode $Mode -Raw $raw
 }
 
+# Pendências (FALHA, ATENCAO, INCONCLUSIVO, nesta ordem), uma linha por teste.
+function Get-OnsPendingLines([object[]]$Tests) {
+  $order = @{FALHA = 0; ATENCAO = 1; INCONCLUSIVO = 2}
+  $pending = @($Tests | Where-Object { $order.ContainsKey([string]$_.status) } | Sort-Object -Stable -Property { $order[[string]$_.status] })
+  if ($pending.Count -eq 0) { return '- Nenhuma pendência: sem falhas, alertas ou resultados inconclusivos.' }
+  $lines = foreach ($test in $pending) {
+    $line = "- [$($test.status)] $($test.title): $($test.summary)"
+    $recommendations = @(@($test.recommendations) | Where-Object { $null -ne $_ -and [string]$_ -ne '' })
+    if ($recommendations.Count -gt 0) { $line += " Orientação: $($recommendations -join '; ')" }
+    $line
+  }
+  return (@($lines) -join "`n")
+}
+
+# Texto curto para colar no chamado (resumo-chamado.txt).
+function ConvertTo-OnsTicketSummary([string]$RootPath, [System.Collections.IDictionary]$Payload, [System.Collections.IDictionary]$Comparison = $null) {
+  $raw = @{pendencias = (Get-OnsPendingLines @($Payload.tests)); comparacao = (ConvertTo-OnsComparisonBlock $RootPath $Comparison 'text')}
+  return ConvertTo-OnsTemplateText -Template (Get-OnsReportTemplate $RootPath 'resumo-chamado.txt') -Fields (Get-OnsReportPageFields $Payload) -Mode text -Raw $raw
+}
+
+# Session pode trazer Profile (perfil usado) e CompareWith (relatorio.json de referência).
 function Write-OnsWindowsReport {
   param([object]$Session, [object[]]$Results)
   $stamp = (Get-Date).ToUniversalTime()
   $folder = New-OnsReportFolder -RootPath $Session.RootPath -Output $Session.Output -Ticket $Session.Ticket -Stamp $stamp
   $payload = New-OnsReportPayload -Session $Session -Results @($Results) -Stamp $stamp
+  $profileId = [string](Get-OnsMember $Session 'Profile')
+  if ($profileId) { $payload['perfil'] = $profileId }
+  $comparison = $null
+  $referencePath = [string](Get-OnsMember $Session 'CompareWith')
+  if ($referencePath) {
+    $reference = Read-OnsReportReference $referencePath
+    if ($null -eq $reference) { throw "Laudo de referência inválido: $referencePath" }
+    $comparison = New-OnsReportComparison -Reference $reference -Current $payload -ReferencePath $referencePath -Stamp $stamp
+    $comparison | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $folder 'comparacao.json') -Encoding UTF8
+    $payload['comparacao'] = [ordered]@{arquivo = 'comparacao.json'; referencia = $comparison.reference.createdAt; summary = $comparison.summary}
+  }
   $payload | ConvertTo-Json -Depth 15 | Set-Content -LiteralPath (Join-Path $folder 'relatorio.json') -Encoding UTF8
-  ConvertTo-OnsReportDocument -RootPath $Session.RootPath -Payload $payload -Mode text | Set-Content -LiteralPath (Join-Path $folder 'relatorio.txt') -Encoding UTF8
-  ConvertTo-OnsReportDocument -RootPath $Session.RootPath -Payload $payload -Mode html | Set-Content -LiteralPath (Join-Path $folder 'relatorio.html') -Encoding UTF8
-  return [pscustomobject]@{Folder = $folder; Summary = $payload.summary}
+  ConvertTo-OnsReportDocument -RootPath $Session.RootPath -Payload $payload -Mode text -Comparison $comparison | Set-Content -LiteralPath (Join-Path $folder 'relatorio.txt') -Encoding UTF8
+  ConvertTo-OnsReportDocument -RootPath $Session.RootPath -Payload $payload -Mode html -Comparison $comparison | Set-Content -LiteralPath (Join-Path $folder 'relatorio.html') -Encoding UTF8
+  $ticketSummary = ConvertTo-OnsTicketSummary -RootPath $Session.RootPath -Payload $payload -Comparison $comparison
+  $ticketSummary | Set-Content -LiteralPath (Join-Path $folder 'resumo-chamado.txt') -Encoding UTF8
+  return [pscustomobject]@{Folder = $folder; Summary = $payload.summary; TicketSummary = $ticketSummary}
 }

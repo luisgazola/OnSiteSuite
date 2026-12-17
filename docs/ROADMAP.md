@@ -66,12 +66,21 @@
 - CI (ShellCheck, PSScriptAnalyzer, suíte Linux, Pester 6.2.0) e release publicada a partir de tag.
 - Roteiro de homologação em hardware real ([HOMOLOGACAO.md](HOMOLOGACAO.md)); a homologação em si continua pendente.
 
-## Próximos passos (após a 2.3.0)
+## Entregue na v2.4.0 (uso diário)
+
+- Perfis de atendimento (`config/profiles.json`) no menu e na CLI.
+- Dados do atendimento pelo menu e técnico padrão salvo localmente.
+- Sintoma do troubleshooting perguntado pelo menu.
+- Resumo do chamado com pendências (`resumo-chamado.txt`) e na tela final.
+- Histórico de laudos e abertura do mais recente.
+- Comparação antes/depois de laudos completos (`comparacao.json`), generalizando a comparação que existia só para o USB.
+
+## Próximos passos (após a 2.4.0)
 
 | Prioridade | Item | Observação |
 | :--- | :--- | :--- |
 | Alta | Executar o roteiro de homologação | Windows 10/11, impressora com driver, térmica ESC/POS com guilhotina, USB físico |
-| Média | Histórico e comparação de laudos completos | Generalizar a comparação que já existe para o USB |
+| Média | Exportar o resumo do chamado | Copiar para a área de transferência ou gerar PDF do laudo |
 | Média | Pacotes por distribuição | ebuild (Gentoo), AUR, `.deb`; scripts assinados no Windows; SBOM |
 | Baixa | Integração opcional com o ExcelsiorDesk | Enviar o laudo a um chamado, sem perder o modo offline |
 | Baixa | Interface gráfica | Qt6 ou equivalente, trocando só as Views |

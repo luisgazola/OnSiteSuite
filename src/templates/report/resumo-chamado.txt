@@ -1,0 +1,7 @@
+OnSiteSuite v{{version}} · {{createdAt}}
+Chamado: {{chamado}} · Cliente: {{cliente}} · Técnico: {{tecnico}}
+Equipamento: {{marca}} {{modelo}} · Série: {{numeroSerie}} · Host: {{host}}
+Resultado: {{total}} testes · OK {{ok}} · Atenção {{atencao}} · Falhas {{falha}} · Inconclusivos {{inconclusivo}} · Não suportados {{naoSuportado}}
+Pendências:
+{{{pendencias}}}{{{comparacao}}}
+Laudo completo: relatorio.html e relatorio.json na pasta do atendimento.

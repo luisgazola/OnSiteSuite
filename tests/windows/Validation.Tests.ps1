@@ -56,3 +56,25 @@ Describe 'ConvertTo-OnsSymptomKey' {
     ConvertTo-OnsSymptomKey $Text | Should -BeExactly $Expected
   }
 }
+
+Describe 'Test-OnsProfileId' {
+  It 'aceita <Id>' -ForEach @(@{Id='rapido'}, @{Id='pdv_termica'}, @{Id=('a' * 32)}) {
+    Test-OnsProfileId $Id | Should -BeTrue
+  }
+  It 'recusa "<Id>"' -ForEach @(@{Id=''}, @{Id='Notebook'}, @{Id='meu perfil'}, @{Id='1rapido'}, @{Id=('a' * 33)}) {
+    Test-OnsProfileId $Id | Should -BeFalse
+  }
+}
+
+Describe 'Test-OnsSessionText' {
+  It 'aceita texto vazio, acentuado e com 200 caracteres' {
+    Test-OnsSessionText '' | Should -BeTrue
+    Test-OnsSessionText 'Padaria São João & Cia' | Should -BeTrue
+    Test-OnsSessionText ('x' * 200) | Should -BeTrue
+  }
+  It 'recusa texto longo ou com caracteres de controle' {
+    Test-OnsSessionText ('x' * 201) | Should -BeFalse
+    Test-OnsSessionText "linha`noutra" | Should -BeFalse
+    Test-OnsSessionText "$([char]27)[31mvermelho" | Should -BeFalse
+  }
+}

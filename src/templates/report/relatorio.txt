@@ -11,6 +11,6 @@ Chamado: {{chamado}}
 Técnico: {{tecnico}}
 Serial informado: {{serialInformado}}
 
-Resumo: {{total}} testes · OK {{ok}} · Atenção {{atencao}} · Falhas {{falha}} · Inconclusivos {{inconclusivo}} · Não suportados {{naoSuportado}}
+Resumo: {{total}} testes · OK {{ok}} · Atenção {{atencao}} · Falhas {{falha}} · Inconclusivos {{inconclusivo}} · Não suportados {{naoSuportado}}{{{comparacao}}}
 {{{secoes}}}
 Resultados auxiliares: confirmar em campo antes de concluir reparos.

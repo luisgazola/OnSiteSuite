@@ -1,4 +1,4 @@
-# Arquitetura — OnSiteSuite v2.3.0
+# Arquitetura — OnSiteSuite v2.4.0
 
 ## Objetivo
 
@@ -18,6 +18,7 @@ onsite.sh / OnSiteSuite.ps1       Entradas públicas
                      Linux / Windows
 
 config/tests.json                Catálogo de IDs por plataforma
+config/profiles.json             Perfis de atendimento (conjuntos de IDs do catálogo)
 config/report.schema.json        Contrato JSON de saída (schemaVersion 2.0)
 config/troubleshooting-flows.json  Regras orientativas de troubleshooting
 ```
@@ -105,4 +106,22 @@ Os relatórios canônicos permanecem em `schemaVersion=2.0`. Os anexos analític
   contrato JSON, renderiza os templates numa única passada (`{{campo}}` com escape no HTML) e grava os arquivos.
 - O Controller Windows recebe um objeto de opções (`New-OnsWindowsSessionOptions`) e as dependências, incluindo as Views;
   `OnSiteSuite.ps1` só repassa os parâmetros informados. Decisão em [ADR 0003](adr/0003-templates-de-laudo-e-controller-windows.md).
-- Release: a tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reaproveita a CI e publica pacotes com `SHA256SUMS`.
+- Release: a tag `vX.Y.Z` dispara `.github/workflows/release.yml`, que reaproveita a CI e publica o pacote de campo (`scripts/package.sh`: só lançadores, `src/`, `config/`, `VERSION`, `LICENSE`, `NOTICE.md` e `LEIA-ME.txt`) com `SHA256SUMS`.
+
+## Uso diário — v2.4.0
+
+Decisão em [ADR 0004](adr/0004-uso-diario-perfis-preferencias-e-comparacao.md). Serviços novos, com o mesmo nome nas duas plataformas:
+
+| Serviço | Responsabilidade |
+| :--- | :--- |
+| `ProfileService` | Lê `config/profiles.json` e resolve os testes de um perfil |
+| `ConfigService` | Preferências locais do técnico (`technician`, `output`) fora do repositório; `ONS_CONFIG_HOME` sobrepõe o local |
+| `HistoryService` | Lista os `relatorio.json` da pasta de saída, do mais recente para o mais antigo |
+| `ComparisonService` | Compara dois laudos teste a teste e gera `comparacao.json` (`schemaVersion` 1.0) |
+
+- O `ReportService` grava também `resumo-chamado.txt`, a partir do template `resumo-chamado.txt`, e o bloco de
+  comparação (`comparacao.*` e `comparacao-linha.*`) quando há laudo de referência.
+- Views novas: escolha de perfil, dados do atendimento, sintoma e histórico. O Controller continua sem desenhar telas;
+  no Windows, mensagens passam pela dependência `Notify` e a abertura do HTML pela dependência `OpenFile`.
+- Windows: `Domain/JsonValue.ps1` lê propriedades opcionais sob `Set-StrictMode` e normaliza datas que o
+  `ConvertFrom-Json` do PowerShell 7.4 converte para `[datetime]`.

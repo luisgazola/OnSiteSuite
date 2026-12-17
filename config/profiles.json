@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "profiles": [
+    {
+      "id": "rapido",
+      "title": "Atendimento rápido",
+      "description": "Triagem em poucos minutos: sistema, CPU, memória, discos e rede local.",
+      "tests": "system,cpu,memory,storage,network"
+    },
+    {
+      "id": "notebook",
+      "title": "Notebook completo",
+      "description": "Hardware, bateria, periféricos, drivers, logs e segurança.",
+      "tests": "system,cpu,memory,storage,smart,battery,network,usb,audio,display,drivers,logs,security"
+    },
+    {
+      "id": "pdv",
+      "title": "PDV / impressora térmica",
+      "description": "Ponto de venda: USB, impressoras, drivers e erros recentes.",
+      "tests": "system,memory,storage,usb,printer,drivers,logs"
+    },
+    {
+      "id": "rede",
+      "title": "Rede e conectividade",
+      "description": "Adaptadores, drivers, logs e indicadores de segurança.",
+      "tests": "system,network,drivers,logs,security"
+    },
+    {
+      "id": "entrega",
+      "title": "Entrega ao cliente",
+      "description": "Conferência final antes de devolver o equipamento, com checklist físico.",
+      "tests": "system,cpu,memory,storage,battery,network,checklist"
+    }
+  ]
+}

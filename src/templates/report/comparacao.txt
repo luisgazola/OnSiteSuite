@@ -1,0 +1,3 @@
+
+Comparação com o laudo de {{referencia}}: melhorou {{melhorou}} · piorou {{piorou}} · igual {{igual}} · alterado {{alterado}} · novo {{novo}} · ausente {{ausente}}
+{{{linhas}}}
